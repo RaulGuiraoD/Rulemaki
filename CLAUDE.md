@@ -32,6 +32,7 @@ Sigue la forma de trabajar de dos apps suyas: [BinGO](https://github.com/RaulGui
 - La seguridad está en `servidor/reglas.json`, no en esconder botones. Si cambia, hay que añadir el caso a `probar_reglas.py` y avisar a Raúl: se publica a mano en la consola de Firebase.
 - Las animaciones solo adornan: nunca bloquean botones ni retrasan el contador, y no se envían al servidor.
 - Todos los dibujos son propios y se hacen con código. Nada de imágenes de Internet ni personajes de series o marcas.
+- **Para añadir un sushi o un accesorio** se apunta en `datos/Aspecto.kt`; el compilador señala lo que falta en cada estilo. Los vectoriales miden 100 x 100; los de pixel art, 24 x 24 letras. La cara y el gorro se colocan con las anclas de cada sushi.
 - No añadas librerías sin necesidad, y comprueba antes que funcionan en Android y en Kotlin/Wasm.
 
 ## Estructura
@@ -40,6 +41,7 @@ Sigue la forma de trabajar de dos apps suyas: [BinGO](https://github.com/RaulGui
 |---|---|
 | `movil/shared/.../datos/` | Reglas, lo que recuerda el móvil (`Guardado.kt`) y preferencias |
 | `movil/shared/.../ui/` | Pantallas en Compose y estilos (`Estilos.kt`) |
+| `movil/shared/.../ui/dibujos/` | Los sushis: `Vectorial.kt` (parte común), `Chibi.kt`, `Anime.kt` y `Pixel.kt` |
 | `movil/androidApp/` | Arranque en Android |
 | `movil/webApp/` | Arranque web, `index.html`, `arranque.js` (lo que se pide al navegador) y `sw.js` (guarda la app en el móvil) |
 | `docs/` | Diseño y decisiones |
@@ -66,8 +68,10 @@ Para sacar una versión, sigue `movil/README.md`. El número está solo en `movi
 - **La web no permite código dentro del HTML** (CSP de `index.html`). Todo el JavaScript va en archivos aparte.
 - **`sw.js`** calcula su versión con el contenido. `instalar.html`, `guia.html` y `guia/` quedan fuera a propósito para que cambiarlas no avise de una versión nueva.
 - **El dominio se comparte** con BinGO y MarketList: las claves de `localStorage` y las cachés llevan `rulemaki` delante.
+- **Nada de `Path` al arrancar.** Las pruebas se ejecutan sin móvil y ahí no existe: créalos al dibujar o con `by lazy`.
+- **Si GitHub falla con "Plugin … was not found",** suele ser un corte al descargar: vuelve a lanzar la ejecución antes de tocar nada.
 - **`gh-pages`** es la web publicada. No se toca a mano ni se borra.
 
 ## Estado
 
-Fase 1 de 10: proyecto base. La app se abre, enseña la pantalla de inicio y recuerda el nombre. No hay mesas ni conexión.
+Fase 2 de 10: muestra de 3 sushis en los tres estilos, pendiente de la opinión de Raúl. **No dibujes más hasta tenerla.** `PantallaMuestra.kt` es provisional. No hay mesas ni conexión.
