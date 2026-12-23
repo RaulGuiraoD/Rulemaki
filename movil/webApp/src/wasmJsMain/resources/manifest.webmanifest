@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "Rulemaki",
+  "short_name": "Rulemaki",
+  "description": "Cuenta las piezas de sushi que os coméis entre amigos y que la ruleta elija el reto.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff1e6",
+  "theme_color": "#fff1e6",
+  "icons": [
+    { "src": "icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
