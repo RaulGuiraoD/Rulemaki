@@ -42,7 +42,7 @@ Sigue la forma de trabajar de dos apps suyas: [BinGO](https://github.com/RaulGui
 |---|---|
 | `movil/shared/.../datos/` | La mesa (`Mesa.kt`), las reglas (`Reglas.kt`), la ruleta (`Ruleta.kt`), el contador (`Contador.kt`), los aspectos y lo que recuerda el móvil |
 | `movil/shared/.../red/` | La conexión: `Partida.kt` une las pantallas con Firebase; `Configuracion.kt` tiene la dirección y la clave pública |
-| `movil/shared/.../ui/` | Pantallas en Compose y estilos (`Estilos.kt`). `App.kt` elige la pantalla según el estado de la mesa |
+| `movil/shared/.../ui/` | Pantallas en Compose y estilos (`Estilos.kt`). `App.kt` elige la pantalla según el estado de la mesa. `Sitios.kt` reparte a la gente alrededor de la mesa redonda |
 | `movil/shared/.../ui/dibujos/` | Los sushis: `Vectorial.kt` (parte común), `Chibi.kt`, `Anime.kt` y `Pixel.kt` |
 | `movil/androidApp/` | Arranque en Android |
 | `movil/webApp/` | Arranque web, `index.html`, `arranque.js` (lo que se pide al navegador) y `sw.js` (guarda la app en el móvil) |
@@ -74,6 +74,7 @@ Para sacar una versión, sigue `movil/README.md`. El número está solo en `movi
 - **`sw.js`** calcula su versión con el contenido. `instalar.html`, `guia.html` y `guia/` quedan fuera a propósito para que cambiarlas no avise de una versión nueva.
 - **El dominio se comparte** con BinGO y MarketList: las claves de `localStorage` y las cachés llevan `rulemaki` delante.
 - **Cada función de `Partida.kt` que escribe tiene su regla en `reglas.json`.** El Firebase de las pruebas no aplica las reglas: si cambias qué se envía, cambia también `probar_reglas.py`.
+- **Letras que faltan en la web.** Outfit no tiene todos los signos (por ejemplo, el menos «−»; se usa «–»). Compose intenta bajar los que faltan de Google y la CSP lo impide, así que no se ven. Antes de usar un signo raro, míralo en la web.
 - **Nada de `Path` al arrancar.** Las pruebas se ejecutan sin móvil y ahí no existe: créalos al dibujar o con `by lazy`.
 - **Si GitHub falla con "Plugin … was not found",** suele ser un corte al descargar: vuelve a lanzar la ejecución antes de tocar nada.
 - **Para probar varios jugadores en un ordenador,** sirve la web en puertos distintos de `localhost`: cada puerto es otra persona. Dos pestañas del mismo puerto son la misma.
@@ -81,6 +82,6 @@ Para sacar una versión, sigue `movil/README.md`. El número está solo en `movi
 
 ## Estado
 
-Fase 5 de 10 terminada en el código: se juega una partida completa, con podio, ruleta y opciones del anfitrión. Falta crear la firma del APK, que lo hace Raúl con `movil/README.md`. Lo siguiente es la fase 6, la mesa viva.
+Fase 6 de 10, primera parte: mesa redonda. La partida completa y la firma del APK ya funcionan (0.1.0 publicada). Falta la mesa viva: vuelo de piezas, platos, gestos, vibración y opción de quitar las animaciones.
 
 Los tres estilos de la muestra están aprobados por Raúl (23 de diciembre de 2026). Hay 3 sushis de los 14; los otros 11 van en las fases 7, 8 y 9.

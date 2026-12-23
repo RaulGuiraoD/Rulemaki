@@ -3,3 +3,5 @@
 - Ya se puede crear una mesa, unirse con código o enlace, escribir retos y contar piezas entre varios.
 - Podio y ruleta de retos, con el mismo giro en todos los móviles.
 - El anfitrión puede dar a alguien por terminado, quitarlo o pasarle el mando.
+- La mesa es redonda y os sentáis alrededor.
+- En la web vuelve a verse el signo del botón «–1».

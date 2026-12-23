@@ -21,6 +21,7 @@ class EstilosTest {
             "sobreFondoSuave" to (e.sobreFondoSuave to e.fondo), "sobreFondoSuave abajo" to (e.sobreFondoSuave to e.fondoAbajo),
             "titulo" to (e.titulo to e.fondo), "texto" to (e.texto to e.panel), "textoSuave" to (e.textoSuave to e.panel),
             "texto en hueco" to (e.texto to e.hueco), "principal" to (e.sobrePrincipal to e.principal),
+            "sobreMesa" to (e.sobreMesa to e.mesa),
         )
         parejas.forEach { (nombre, colores) ->
             val valor = contraste(colores.first, colores.second)

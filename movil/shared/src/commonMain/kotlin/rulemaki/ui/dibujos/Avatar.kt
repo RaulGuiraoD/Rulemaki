@@ -5,9 +5,13 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import rulemaki.datos.Accesorio
 import rulemaki.datos.Animo
 import rulemaki.datos.Sushi
@@ -17,6 +21,13 @@ import rulemaki.ui.estilo
 interface Dibujo {
     /** [t] va de 0 a 1 y vuelve a empezar: con él se mueven la respiración, el parpadeo y los efectos. */
     fun DrawScope.avatar(sushi: Sushi, accesorio: Accesorio, animo: Animo, t: Float)
+
+    /** La mesa redonda, vista desde arriba. Ocupa todo el lienzo. */
+    fun DrawScope.mesa(tabla: Color, canto: Color) {
+        val grosor = 5.dp.toPx()
+        drawOval(canto)
+        drawOval(tabla, Offset(grosor, grosor), Size(size.width - grosor * 2, size.height - grosor * 2))
+    }
 }
 
 private const val CICLO = 3200
