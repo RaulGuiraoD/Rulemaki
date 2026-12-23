@@ -1,0 +1,54 @@
+// Lo que la app necesita del navegador. Va en un archivo aparte porque la web no permite código dentro del HTML.
+
+function falloAlAbrir() {
+    if (document.getElementById('carga')) {
+        document.getElementById('carga-texto').textContent =
+            'No se ha podido abrir. Actualiza el sistema y el navegador (en iPhone, iOS 18.2 o posterior) y vuelve a intentarlo.';
+    }
+}
+window.addEventListener('error', falloAlAbrir);
+window.addEventListener('unhandledrejection', falloAlAbrir);
+
+let bloqueo = null;
+let encendida = false;
+async function pedirBloqueo() {
+    if (!encendida || bloqueo || document.visibilityState !== 'visible') return;
+    try {
+        bloqueo = await navigator.wakeLock?.request('screen') ?? null;
+        bloqueo?.addEventListener('release', () => { bloqueo = null; });
+    } catch { /* Con poca batería el móvil puede negarse. Se juega igual. */ }
+}
+document.addEventListener('visibilitychange', pedirBloqueo);
+
+window.navegador = {
+    // Menú de compartir del móvil. En un ordenador sin él, copia el texto.
+    compartir(texto) {
+        const copiar = () => navigator.clipboard?.writeText(texto).then(() => alert('Copiado. Ya puedes pegarlo en un mensaje.'));
+        if (navigator.share) navigator.share({ text: texto }).catch((error) => { if (error.name !== 'AbortError') copiar(); });
+        else copiar();
+    },
+    // Colores del estilo elegido en la barra del navegador y en los bordes de la pantalla.
+    pintarFondo(arriba, abajo) {
+        document.querySelector('meta[name="theme-color"]').content = arriba;
+        document.documentElement.style.background = arriba;
+        document.body.style.background = abajo;
+    },
+    // Evita que la pantalla se apague durante la partida.
+    mantenerEncendida(valor) {
+        encendida = valor;
+        if (valor) pedirBloqueo();
+        else bloqueo?.release();
+    },
+};
+
+// Si el navegador no deja guardar la app (por ejemplo, en modo privado), se juega igual.
+if ('serviceWorker' in navigator && location.hostname !== 'localhost') navigator.serviceWorker.register('sw.js').catch(() => {});
+
+// Al escribir encima de un texto seleccionado, Compose puede pedir una selección más larga que el texto
+// que queda. El navegador da error y la app se congela, así que se recorta al largo real.
+const seleccionar = Selection.prototype.setBaseAndExtent;
+const largo = (nodo) => nodo.nodeType === Node.TEXT_NODE ? nodo.length : nodo.childNodes.length;
+const dentro = (nodo, posicion) => nodo ? Math.min(posicion, largo(nodo)) : posicion;
+Selection.prototype.setBaseAndExtent = function (nodo, inicio, otroNodo, fin) {
+    return seleccionar.call(this, nodo, dentro(nodo, inicio), otroNodo, dentro(otroNodo, fin));
+};

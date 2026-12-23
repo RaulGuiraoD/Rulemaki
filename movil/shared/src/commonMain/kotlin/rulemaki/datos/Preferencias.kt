@@ -1,0 +1,20 @@
+package rulemaki.datos
+
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+/** Lo que cada persona elige y su móvil recuerda. Cada cambio se guarda al momento. */
+class Preferencias(private val almacen: Almacen) {
+    private val _datos = MutableStateFlow(almacen.leerGuardado())
+    val datos: StateFlow<Guardado> = _datos.asStateFlow()
+
+    fun ponerNombre(texto: String) = cambiar { copy(nombre = limpiarNombre(texto)) }
+
+    private fun cambiar(cambio: Guardado.() -> Guardado) {
+        val nuevo = _datos.value.cambio()
+        if (nuevo == _datos.value) return
+        almacen.escribirGuardado(nuevo)
+        _datos.value = nuevo
+    }
+}

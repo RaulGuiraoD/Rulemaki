@@ -1,0 +1,111 @@
+name: App móvil
+
+on:
+  push:
+    branches: [main]
+    paths: ["movil/**", ".github/workflows/movil.yml"]
+  pull_request:
+    paths: ["movil/**", ".github/workflows/movil.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: movil-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: movil
+
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Pruebas
+        run: ./gradlew :shared:testAndroidHostTest
+
+      - name: Compilar Android y web
+        run: ./gradlew :androidApp:assembleDebug :webApp:wasmJsBrowserDistribution
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Rulemaki-prueba
+          path: movil/androidApp/build/outputs/apk/debug/androidApp-debug.apk
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: web
+          path: movil/webApp/build/dist/wasmJs/productionExecutable
+
+  # Solo desde main: es lo que usa la gente. Es el único trabajo que puede escribir en el repositorio.
+  publicar:
+    needs: comprobar
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: web
+          path: web
+
+      - name: Publicar la versión web
+        working-directory: web
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          touch .nojekyll
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Versión web de ${GITHUB_SHA::7}"
+          git push -q --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
+
+      # Publica el APK cuando cambia versionName. La firma está en los secretos del repositorio (ver movil/README.md).
+      - name: Publicar el APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FIRMA_BASE64: ${{ secrets.FIRMA_BASE64 }}
+          FIRMA_CLAVE: ${{ secrets.FIRMA_CLAVE }}
+        run: |
+          version=$(sed -n 's/.*versionName = "\(.*\)"/\1/p' androidApp/build.gradle.kts)
+          if gh release view "v$version" > /dev/null 2>&1; then
+            echo "La versión $version ya está publicada."
+            exit 0
+          fi
+          if [ -z "$FIRMA_BASE64" ] || [ -z "$FIRMA_CLAVE" ]; then
+            echo "::warning::Falta la firma: la web está publicada, pero el APK $version no. Añade los secretos FIRMA_BASE64 y FIRMA_CLAVE y vuelve a ejecutar."
+            exit 0
+          fi
+          firma="$RUNNER_TEMP/rulemaki.jks"
+          trap 'rm -f "$firma" firma.properties' EXIT
+          printf '%s' "$FIRMA_BASE64" | base64 -di > "$firma"
+          printf 'archivo=%s\nalias=rulemaki\nclave=%s\n' "$firma" "$FIRMA_CLAVE" > firma.properties
+          ./gradlew :androidApp:assembleRelease
+          cp androidApp/build/outputs/apk/release/androidApp-release.apk "$RUNNER_TEMP/Rulemaki.apk"
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs "$RUNNER_TEMP/Rulemaki.apk"
+          gh release create "v$version" "$RUNNER_TEMP/Rulemaki.apk" --target "$GITHUB_SHA" --title "Rulemaki $version" --notes-file NOVEDADES.md
