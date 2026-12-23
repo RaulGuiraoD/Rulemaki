@@ -1,0 +1,18 @@
+# Rulemaki
+
+**Cuenta las piezas de sushi que os coméis entre amigos.** Cada uno suma en su móvil, todos lo ven en directo en una mesa virtual y, al acabar, quien menos haya comido se lleva un reto al azar de una ruleta. Gratis, sin registro y sin anuncios.
+
+> En construcción: todavía no se puede jugar.
+
+## Cómo será
+
+- **Una mesa en directo.** Se entra con un código de 6 caracteres y caben hasta 12 personas, también quien no tiene móvil.
+- **Cada persona es su sushi.** 14 sushis con accesorios y tres estilos: chibi, pixel art y anime.
+- **Retos secretos.** Los escribís vosotros y nadie los ve hasta la ruleta.
+- **Android y iPhone.** APK para Android y web instalable para iPhone y navegador.
+
+Está hecha con Kotlin y Compose Multiplatform, con un solo código, y las mesas van por Firebase.
+
+## Autor
+
+Raúl Guirao Díaz, [@RaulGuiraoD](https://github.com/RaulGuiraoD)
