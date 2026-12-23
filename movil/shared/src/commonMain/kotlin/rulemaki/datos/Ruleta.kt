@@ -5,8 +5,8 @@ import kotlin.random.Random
 const val AUTOR_SUGERENCIAS = "sugerencias"
 const val MAXIMO_SECTORES = 12
 
-/** Retos ya escritos. Sirven de idea al escribir los propios y se usan si nadie escribe ninguno. */
-val sugerencias = listOf(
+/** Los retos de la app. Los nuevos se añaden al final: los móviles los reconocen por su puesto en la lista. */
+private val textos = listOf(
     "Paga la próxima ronda de té o de refrescos",
     "Haz de camarero hasta que acabe la cena",
     "Cuenta tu momento más vergonzoso",
@@ -33,13 +33,16 @@ val sugerencias = listOf(
     "Reparte la salsa de soja a quien te la pida toda la noche",
 )
 
-/** Los que ha escrito la mesa o, si no hay ninguno, las sugerencias. */
-fun retosEnJuego(escritos: List<Reto>): List<Reto> =
-    escritos.ifEmpty { sugerencias.mapIndexed { i, texto -> Reto(AUTOR_SUGERENCIAS, "s${i + 1}", texto) } }
+val sugerencias: List<Reto> = textos.mapIndexed { i, texto -> Reto(AUTOR_SUGERENCIAS, "s${i + 1}", texto) }
+
+/** Las que ha dejado el anfitrión. */
+fun sugerenciasEnJuego(quitados: Set<String>): List<Reto> = sugerencias.filter { it.clave !in quitados }
+
+/** Lo que puede salir en la ruleta: lo que ha escrito la mesa y las sugerencias que ha dejado el anfitrión. Puede no haber nada. */
+fun retosEnJuego(escritos: List<Reto>, quitados: Set<String>): List<Reto> = escritos + sugerenciasEnJuego(quitados)
 
 /** Elige un reto al azar. En un empate no repite uno que ya haya salido mientras queden otros. */
-fun sortearReto(escritos: List<Reto>, salidos: Collection<Giro>, azar: Random): Reto {
-    val todos = retosEnJuego(escritos)
+fun sortearReto(todos: List<Reto>, salidos: Collection<Giro>, azar: Random): Reto {
     val usados = salidos.map { it.reto.texto.lowercase() }.toSet()
     return todos.filter { it.texto.lowercase() !in usados }.ifEmpty { todos }.random(azar)
 }
@@ -48,9 +51,9 @@ fun sortearReto(escritos: List<Reto>, salidos: Collection<Giro>, azar: Random): 
  * Los retos que se dibujan en la ruleta, con el elegido entre ellos: con más de [MAXIMO_SECTORES] no se leerían.
  * El orden sale de la hora del giro, así que todos los móviles dibujan lo mismo sin enviarse nada más.
  */
-fun sectoresDe(escritos: List<Reto>, giro: Giro): List<Reto> {
+fun sectoresDe(todos: List<Reto>, giro: Giro): List<Reto> {
     val azar = Random(giro.momento)
-    val otros = retosEnJuego(escritos).filter { it != giro.reto }.sortedWith(compareBy({ it.autor }, { it.clave })).shuffled(azar)
+    val otros = todos.filter { it != giro.reto }.sortedWith(compareBy({ it.autor }, { it.clave })).shuffled(azar)
     return (otros.take(MAXIMO_SECTORES - 1) + giro.reto).shuffled(azar)
 }
 
@@ -58,8 +61,8 @@ fun sectoresDe(escritos: List<Reto>, giro: Giro): List<Reto> {
  * Cuántos grados se gira la ruleta para que el reto elegido quede bajo la flecha, que está arriba. No cae siempre en el
  * centro del sector, pero sí en el mismo punto en todos los móviles.
  */
-fun anguloDe(escritos: List<Reto>, giro: Giro): Float {
-    val sectores = sectoresDe(escritos, giro)
+fun anguloDe(todos: List<Reto>, giro: Giro): Float {
+    val sectores = sectoresDe(todos, giro)
     val barrido = 360f / sectores.size
     return -(sectores.indexOf(giro.reto) + 0.5f + (Random(giro.momento).nextFloat() - 0.5f) * 0.7f) * barrido
 }

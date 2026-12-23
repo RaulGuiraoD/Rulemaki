@@ -72,6 +72,7 @@ class PartidaTest {
         ya()
         val abuela = luis.mesa.jugadores.single { it.aMano }
         assertEquals(Sushi.ONIGIRI, abuela.sushi)
+        ana.partida.elegirRetos(sugerencias.map { it.clave }.toSet())
         ana.partida.empezar()
         ya()
 
@@ -324,7 +325,42 @@ class PartidaTest {
         pasan(11_000)
         ana.partida.abrirRuleta()
         ya()
-        assertEquals(listOf("Canta"), eva.estado.retos?.map { it.texto })
+        assertEquals(listOf("Canta") + sugerencias.map { it.texto }, eva.estado.retos?.map { it.texto })
+    }
+
+    @Test
+    fun el_anfitrion_elige_los_retos_de_la_app_y_su_movil_lo_recuerda() = probar {
+        val (ana, luis) = mesaDe("Ana", "Luis", empezada = false)
+        ana.partida.elegirRetos(setOf("s1", "s3"))
+        ya()
+        assertEquals(setOf("s1", "s3"), luis.mesa.quitados)
+        ana.partida.salir()
+        ana.partida.crearMesa()
+        ya()
+        assertEquals(setOf("s1", "s3"), ana.mesa.quitados)
+        ana.partida.elegirRetos(emptySet())
+        ya()
+        assertEquals(emptySet(), ana.mesa.quitados)
+    }
+
+    @Test
+    fun sin_ningun_reto_no_se_gira() = probar {
+        val (ana, luis) = mesaDe("Ana", "Luis", empezada = false)
+        ana.partida.elegirRetos(sugerencias.map { it.clave }.toSet())
+        ana.partida.empezar()
+        ya()
+        ana.come(1)
+        listOf(ana, luis).forEach { it.partida.terminar(it.id) }
+        pasan(11_000)
+        ana.partida.abrirRuleta()
+        ya()
+        assertEquals(emptyList(), luis.estado.retos)
+        luis.partida.girar(luis.id)
+        ya()
+        assertTrue(luis.mesa.ruleta.isEmpty())
+        ana.partida.jugarOtraVez()
+        ya()
+        assertEquals(sugerencias.size, luis.mesa.quitados.size, "Se conserva para la siguiente partida")
     }
 
     @Test

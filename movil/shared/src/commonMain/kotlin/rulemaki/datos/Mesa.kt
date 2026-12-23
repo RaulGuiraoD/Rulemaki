@@ -45,6 +45,8 @@ data class Mesa(
     val visto: Map<String, Long> = emptyMap(),
     val gestos: Map<String, GestoHecho> = emptyMap(),
     val ruleta: Map<String, Giro> = emptyMap(),
+    /** Las sugerencias que el anfitrión no quiere que salgan, por su clave. */
+    val quitados: Set<String> = emptySet(),
 ) {
     fun jugador(id: String?): Jugador? = jugadores.find { it.id == id }
     fun marcadorDe(id: String): Marcador = marcador[id] ?: Marcador()

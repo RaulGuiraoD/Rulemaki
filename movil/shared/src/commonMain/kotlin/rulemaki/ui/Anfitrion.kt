@@ -5,7 +5,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import rulemaki.datos.*
@@ -22,21 +21,15 @@ fun rememberHora(ahora: () -> Long): State<Long> = produceState(ahora()) {
 /** Lo que el anfitrión puede hacer con otra persona. El servidor comprueba que lo es. */
 @Composable
 fun OpcionesJugador(jugador: Jugador, mesa: Mesa, terminar: () -> Unit, darElMando: () -> Unit, quitar: () -> Unit, cerrar: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = cerrar,
-        title = { Text(jugador.nombre, fontWeight = FontWeight.Bold) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (mesa.estado == Estado.JUGANDO && mesa.marcadorDe(jugador.id).terminado == null) {
-                    BotonSecundario("Dar por terminado", Modifier.fillMaxWidth()) { cerrar(); terminar() }
-                }
-                if (!jugador.aMano) BotonSecundario("Pasarle el mando", Modifier.fillMaxWidth()) { cerrar(); darElMando() }
-                BotonSecundario("Quitar de la mesa", Modifier.fillMaxWidth()) { cerrar(); quitar() }
+    Ventana(jugador.nombre, "Cerrar", cerrar, cerrar) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (mesa.estado == Estado.JUGANDO && mesa.marcadorDe(jugador.id).terminado == null) {
+                BotonSecundario("Dar por terminado", Modifier.fillMaxWidth()) { cerrar(); terminar() }
             }
-        },
-        confirmButton = { TextButton(cerrar) { Text("Cerrar") } },
-        shape = esquinas,
-    )
+            if (!jugador.aMano) BotonSecundario("Pasarle el mando", Modifier.fillMaxWidth()) { cerrar(); darElMando() }
+            BotonSecundario("Quitar de la mesa", Modifier.fillMaxWidth()) { cerrar(); quitar() }
+        }
+    }
 }
 
 /** Aparece cuando el anfitrión lleva 5 minutos sin dar señal, para que la partida no se quede parada. */

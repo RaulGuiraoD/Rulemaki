@@ -25,4 +25,4 @@ Está hecha con Kotlin y Compose Multiplatform, con un solo código, y las mesas
 
 Raúl Guirao Díaz, [@RaulGuiraoD](https://github.com/RaulGuiraoD)
 
-Letra [Outfit](https://github.com/Outfitio/Outfit-Fonts) (SIL OFL 1.1).
+Letras, con licencia SIL OFL 1.1 ([textos completos](docs/licencias)): [Mochiy Pop One](https://github.com/fontdasu/Mochiypop) (chibi), [Jersey 10](https://github.com/scfried/soft-type-jersey) (pixel), y [Dela Gothic One](https://github.com/syakuzen/DelaGothic) y [RocknRoll One](https://github.com/fontworks-fonts/RocknRoll) (anime). Están recortadas al alfabeto latino.

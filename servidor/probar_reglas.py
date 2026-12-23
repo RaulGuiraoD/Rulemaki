@@ -122,10 +122,17 @@ def main():
         a("pasar el mando", True, "PUT", "@/info/anfitrion", luis)
         j("devolver el mando", True, "PUT", "@/info/anfitrion", ana)
 
+        print("\nRetos de la app")
+        j("quitar retos de la app", False, "PUT", "@/info/quitados", "s1")
+        a("quitar retos de la app", True, "PUT", "@/info/quitados", "s1,s24")
+        a("quitar algo que no es un reto", False, "PUT", "@/info/quitados", "s1,hola")
+        a("ponerlos todos otra vez", True, "DELETE", "@/info/quitados")
+
         print("\nEmpezar y retos")
         j("empezar la partida", False, "PUT", "@/info/estado", "jugando")
         j("sumar piezas antes de empezar", False, "PUT", f"@/marcador/{luis}/piezas", 1)
         a("empezar la partida", True, "PUT", "@/info/estado", "jugando")
+        a("quitar retos de la app con la partida empezada", False, "PUT", "@/info/quitados", "s1")
         j("escribir sus retos", True, "PATCH", cuerpo={f"#/{luis}": {"partida": 1, "r1": "Canta", "r2": "Baila"}, f"@/marcador/{luis}/listo": True})
         j("escribir seis retos", False, "PUT", f"#/{luis}", {"partida": 1, **{f"r{n}": "Canta" for n in range(1, 7)}})
         j("escribir un reto larguísimo", False, "PUT", f"#/{luis}", {"partida": 1, "r1": "x" * 101})

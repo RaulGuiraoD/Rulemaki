@@ -47,8 +47,34 @@ window.navegador = {
     },
 };
 
-// Si el navegador no deja guardar la app (por ejemplo, en modo privado), se juega igual.
-if ('serviceWorker' in navigator && location.hostname !== 'localhost') navigator.serviceWorker.register('sw.js').catch(() => {});
+// Lo que la app necesita saber de las versiones. Lo usa Main.kt.
+window.versiones = { instalada: document.documentElement.dataset.version, hayNueva: false, alHaberNueva: null, actualizar: () => location.reload() };
+if ('serviceWorker' in navigator && location.hostname !== 'localhost') {
+    const servicio = navigator.serviceWorker;
+    const avisar = () => { versiones.hayNueva = true; versiones.alHaberNueva?.(); };
+    servicio.register('sw.js').then((registro) => {
+        versiones.actualizar = () => {
+            if (!registro.waiting) return location.reload();
+            // Se recarga al activarse la nueva, y solo si se ha pedido: otra pestaña puede estar en una partida.
+            servicio.addEventListener('controllerchange', () => location.reload(), { once: true });
+            registro.waiting.postMessage('actualizar');
+            setTimeout(() => location.reload(), 5000); // Por si el navegador no avisa del cambio.
+        };
+        if (registro.waiting && servicio.controller) avisar();
+        registro.addEventListener('updatefound', () => {
+            const nuevo = registro.installing;
+            // Sin controlador es la primera visita, no una actualización.
+            nuevo.addEventListener('statechange', () => { if (nuevo.state === 'installed' && servicio.controller) avisar(); });
+        });
+        // En el iPhone la app puede pasar días abierta: se mira al volver a ella, como mucho cada 10 minutos.
+        let ultima = Date.now();
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState !== 'visible' || Date.now() - ultima < 600000) return;
+            ultima = Date.now();
+            registro.update().catch(() => {});
+        });
+    }).catch(() => {}); // Si el navegador no deja guardar la app (por ejemplo, en modo privado), se juega igual.
+}
 
 // Al escribir encima de un texto seleccionado, Compose puede pedir una selección más larga que el texto
 // que queda. El navegador da error y la app se congela, así que se recorta al largo real.

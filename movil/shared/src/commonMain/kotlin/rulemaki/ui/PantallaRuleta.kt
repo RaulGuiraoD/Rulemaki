@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontSynthesis
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
@@ -47,11 +48,13 @@ fun PantallaRuleta(estado: EstadoPartida, mesa: Mesa, ahora: () -> Long, girar: 
     // Los que ya han dejado de girar en este móvil.
     val vistos = remember(mesa.partida) { mutableStateMapOf<String, Boolean>() }
 
-    pierden.forEach { jugador ->
+    if (estado.retos?.isEmpty() == true) Panel("Sin retos") {
+        Text("Nadie ha escrito ninguno y los de la app están quitados. ${enumerar(pierden.map { it.nombre })}: que la mesa decida.")
+    } else pierden.forEach { jugador ->
         key(mesa.partida, jugador.id) { SuRuleta(jugador, estado, mesa, hora, { vistos[jugador.id] = true }) { girar(jugador.id) } }
     }
 
-    if (pierden.all { it.id in vistos }) {
+    if (estado.retos?.isEmpty() == true || pierden.all { it.id in vistos }) {
         if (estado.soyAnfitrion) BotonPrincipal("Jugar otra vez", activo = !estado.ocupado, alPulsar = otraVez)
         else Text("${mesa.jugador(mesa.anfitrion)?.nombre ?: "El anfitrión"} puede empezar otra partida.", Modifier.fillMaxWidth(), color = estilo.sobreFondo, textAlign = TextAlign.Center)
     } else if (estado.soyAnfitrion) {
@@ -93,7 +96,7 @@ private fun SuRuleta(jugador: Jugador, estado: EstadoPartida, mesa: Mesa, hora: 
         delay(PAUSA_MS)
         acabado = true
     }
-    val sectores = remember(retos, giro) { if (giro != null) sectoresDe(retos, giro) else retosEnJuego(retos).take(MAXIMO_SECTORES) }
+    val sectores = remember(retos, giro) { if (giro != null) sectoresDe(retos, giro) else retos.take(MAXIMO_SECTORES) }
     Ruleta(sectores, { angulo.value }, Modifier.fillMaxWidth().wrapContentWidth().widthIn(max = 320.dp).fillMaxWidth().aspectRatio(1f))
 
     when {
@@ -114,7 +117,7 @@ private fun Ruleta(sectores: List<Reto>, angulo: () -> Float, modifier: Modifier
     val colores = estilo.ruleta
     val tinta = estilo.texto
     val flecha = estilo.principal
-    val letra = TextStyle(tinta, 12.sp, FontWeight.SemiBold, fontFamily = letraActual)
+    val letra = TextStyle(tinta, 12.sp, FontWeight.SemiBold, fontSynthesis = FontSynthesis.None, fontFamily = letraActual)
     Canvas(modifier.clearAndSetSemantics {}) {
         val borde = 4.dp.toPx()
         val radio = size.minDimension / 2 - borde

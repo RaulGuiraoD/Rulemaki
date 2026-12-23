@@ -13,6 +13,8 @@ data class Guardado(
     val estilo: String = "",
     val animaciones: Boolean = true,
     val vibracion: Boolean = true,
+    /** Las sugerencias que no quiso en su última mesa: la siguiente empieza igual. */
+    val quitados: Set<String> = emptySet(),
     val llave: String? = null,
     val mesa: String? = null,
     val cuentas: Cuentas = Cuentas(),

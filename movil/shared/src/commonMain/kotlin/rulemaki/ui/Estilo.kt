@@ -7,17 +7,17 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontSynthesis
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.Font
-import rulemaki.recursos.Res
-import rulemaki.recursos.outfit_negrita
-import rulemaki.recursos.outfit_normal
-import rulemaki.recursos.outfit_semi
+import org.jetbrains.compose.resources.FontResource
 import rulemaki.ui.dibujos.Dibujo
 import kotlin.time.TimeSource
 
@@ -48,6 +48,11 @@ class Estilo(
     /** Sectores de la ruleta. Encima va [texto], así que son claros. */
     val ruleta: List<Color>,
     val radio: Dp = 16.dp,
+    /** La letra de los textos y la de títulos, botones y números. Pueden ser la misma. */
+    val letra: FontResource,
+    val letraFuerte: FontResource = letra,
+    /** Al mismo tamaño, unas letras se ven más grandes que otras: esto las iguala. */
+    val escalaLetra: Float = 1f,
     /** Cómo se dibujan los sushis (ver la carpeta dibujos). */
     val dibujo: Dibujo,
 )
@@ -59,6 +64,15 @@ private val LocalLetra = staticCompositionLocalOf<FontFamily> { FontFamily.Defau
 /** Letra en uso, para lo que se escribe dentro de un dibujo. */
 val letraActual: FontFamily
     @Composable @ReadOnlyComposable get() = LocalLetra.current
+
+private val LocalTamanoLetra = staticCompositionLocalOf { 1f }
+
+/**
+ * Aplica el tamaño de letra del estilo. Hace falta también dentro de cada ventana, que vuelve a empezar con el del móvil.
+ */
+@Composable
+fun ConSuLetra(contenido: @Composable () -> Unit) =
+    CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, LocalTamanoLetra.current), content = contenido)
 
 private val LocalAnimaciones = staticCompositionLocalOf { true }
 private val LocalReloj = staticCompositionLocalOf<State<Float>> { mutableFloatStateOf(0f) }
@@ -84,11 +98,14 @@ val esquinas: Shape
 
 @Composable
 fun TemaRulemaki(elegido: Estilo, animado: Boolean, contenido: @Composable () -> Unit) {
-    val outfit = FontFamily(
-        Font(Res.font.outfit_normal, FontWeight.Normal),
-        Font(Res.font.outfit_semi, FontWeight.SemiBold),
-        Font(Res.font.outfit_negrita, FontWeight.Bold),
+    // Cada letra tiene un solo grueso y no hay que engordarla: Android hace caso a FontSynthesis.None y la web, al peso que
+    // declara el archivo. Por eso las de letraFuerte declaran 700.
+    val letra = FontFamily(
+        Font(elegido.letra, FontWeight.Normal),
+        Font(elegido.letraFuerte, FontWeight.SemiBold),
+        Font(elegido.letraFuerte, FontWeight.Bold),
     )
+    val tamano = LocalDensity.current.fontScale * elegido.escalaLetra
     val pulso = remember { mutableFloatStateOf(0f) }
     LaunchedEffect(animado) {
         val inicio = TimeSource.Monotonic.markNow()
@@ -99,7 +116,7 @@ fun TemaRulemaki(elegido: Estilo, animado: Boolean, contenido: @Composable () ->
             withFrameNanos {}
         }
     }
-    CompositionLocalProvider(LocalEstilo provides elegido, LocalLetra provides outfit, LocalAnimaciones provides animado, LocalReloj provides pulso) {
+    CompositionLocalProvider(LocalEstilo provides elegido, LocalLetra provides letra, LocalTamanoLetra provides tamano, LocalAnimaciones provides animado, LocalReloj provides pulso) {
         MaterialTheme(
             colorScheme = lightColorScheme(
                 primary = elegido.principal,
@@ -113,14 +130,14 @@ fun TemaRulemaki(elegido: Estilo, animado: Boolean, contenido: @Composable () ->
                 surfaceContainerHighest = elegido.hueco,
                 outline = elegido.textoSuave,
             ),
-            typography = Typography().conLetra(outfit),
-            content = contenido,
-        )
+            typography = Typography().conLetra(letra, elegido.escalaLetra),
+        ) { ConSuLetra(contenido) }
     }
 }
 
-private fun Typography.conLetra(familia: FontFamily): Typography {
-    fun TextStyle.f() = copy(fontFamily = familia)
+private fun Typography.conLetra(familia: FontFamily, escala: Float): Typography {
+    // Al agrandar la letra no hace falta separar más las líneas.
+    fun TextStyle.f() = copy(fontFamily = familia, fontSynthesis = FontSynthesis.None, lineHeight = lineHeight / escala.coerceAtLeast(1f))
     return Typography(
         displayLarge.f(), displayMedium.f(), displaySmall.f(),
         headlineLarge.f(), headlineMedium.f(), headlineSmall.f(),
