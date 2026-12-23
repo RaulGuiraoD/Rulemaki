@@ -13,7 +13,11 @@ class Preferencias(private val almacen: Almacen) {
 
     fun ponerEstilo(id: String) = cambiar { copy(estilo = id) }
 
-    private fun cambiar(cambio: Guardado.() -> Guardado) {
+    fun ponerSushi(sushi: Sushi) = cambiar { copy(sushi = sushi.name) }
+
+    fun ponerAccesorio(accesorio: Accesorio) = cambiar { copy(accesorio = accesorio.name) }
+
+    internal fun cambiar(cambio: Guardado.() -> Guardado) {
         val nuevo = _datos.value.cambio()
         if (nuevo == _datos.value) return
         almacen.escribirGuardado(nuevo)
