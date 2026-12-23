@@ -53,9 +53,9 @@ En una cena de sushi, cada uno cuenta en su móvil las piezas que come y todos l
 - **Salir a mitad de partida** cuenta como haber terminado: la persona sigue en la clasificación con sus piezas. Si desapareciera, salir sería la forma de librarse del reto. A la partida siguiente ya no pasa. En la sala de espera, salir sí libera el sitio.
 - **Quien llega tarde** empieza en 0 y compite como los demás. Si ya había comido, suma sus piezas.
 - **Con la clasificación en pantalla** no se puede entrar: hay que esperar a la siguiente partida.
-- **El anfitrión puede quitar a alguien** de la mesa, por ejemplo si ha entrado dos veces.
-- **Invitados sin móvil:** el anfitrión toca su sushi y los botones grandes pasan a contar para esa persona, con su nombre bien visible. No escriben retos.
-- **El mando:** si el anfitrión sale, pasa a la persona con móvil que haya dado señal más recientemente. Si lleva 5 minutos sin señal, a los demás les sale «Coger el mando». No vuelve solo al anterior, pero se puede pasar a otra persona.
+- **El anfitrión toca a alguien** en la mesa para darlo por terminado, quitarlo (por ejemplo, si ha entrado dos veces) o pasarle el mando. Quitar pide confirmación, porque se pierden sus piezas y sus retos.
+- **Invitados sin móvil:** el anfitrión cuenta por ellos con unos botones propios, debajo de la mesa y con su nombre. También gira su ruleta. No escriben retos.
+- **El mando:** si el anfitrión sale, pasa a la persona con móvil que haya dado señal más recientemente. Si lleva 5 minutos sin señal, a los demás les sale un aviso para cogerlo. No vuelve solo al anterior, pero se puede pasar a otra persona.
 - **Si se va la última persona con móvil,** la mesa se borra.
 - **Retos en un empate:** no se repite el mismo mientras queden otros. No se enseña quién escribió cada uno.
 - **Ruleta con muchos retos:** pueden ser hasta 60 y no se leerían. Se sortea entre todos, pero se dibujan 12 como mucho, con el elegido entre ellos.
@@ -106,7 +106,7 @@ No hay un programa en el servidor que cierre la partida. Lo pide cualquier móvi
 
 ### Ruleta
 
-El móvil de quien gira elige con el azar seguro del sistema y guarda el resultado. El servidor solo admite uno por persona y no deja cambiarlo. Los demás reciben ese resultado y cada móvil dibuja el mismo giro. Quien entra con el giro acabado ve directamente el reto.
+El móvil de quien gira elige con el azar seguro del sistema y guarda el resultado. El servidor solo admite uno por persona y no deja cambiarlo. Los demás reciben ese resultado y cada móvil dibuja el mismo giro: el orden de los retos y el punto donde se para salen de la hora del giro, sin enviar nada más. Quien entra con el giro acabado ve directamente el reto.
 
 ### Señal de los móviles
 

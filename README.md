@@ -2,7 +2,7 @@
 
 **Cuenta las piezas de sushi que os coméis entre amigos.** Cada uno suma en su móvil, todos lo ven en directo en una mesa virtual y, al acabar, quien menos haya comido se lleva un reto al azar de una ruleta. Gratis, sin registro y sin anuncios.
 
-> En construcción: ya se puede contar en una mesa entre varios. Faltan el podio, la ruleta y la mayoría de los sushis.
+> En construcción: ya se puede jugar una partida completa. Faltan las animaciones de la mesa y la mayoría de los sushis.
 
 ## Cómo será
 

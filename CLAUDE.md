@@ -81,6 +81,6 @@ Para sacar una versión, sigue `movil/README.md`. El número está solo en `movi
 
 ## Estado
 
-Fase 5 de 10, primera parte: inicio, espera, retos y mesa. `PantallaFinal.kt` es provisional: faltan el podio, la ruleta, las opciones del anfitrión durante la partida y la firma del APK.
+Fase 5 de 10 terminada en el código: se juega una partida completa, con podio, ruleta y opciones del anfitrión. Falta crear la firma del APK, que lo hace Raúl con `movil/README.md`. Lo siguiente es la fase 6, la mesa viva.
 
 Los tres estilos de la muestra están aprobados por Raúl (23 de diciembre de 2026). Hay 3 sushis de los 14; los otros 11 van en las fases 7, 8 y 9.

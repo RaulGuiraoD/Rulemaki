@@ -45,12 +45,21 @@ class Estilo(
     /** El tablero de la mesa y su canto. */
     val mesa: Color,
     val cantoMesa: Color,
+    val sobreMesa: Color,
+    /** Sectores de la ruleta. Encima va [texto], así que son claros. */
+    val ruleta: List<Color>,
     val radio: Dp = 16.dp,
     /** Cómo se dibujan los sushis (ver la carpeta dibujos). */
     val dibujo: Dibujo,
 )
 
 private val LocalEstilo = staticCompositionLocalOf { estilos.first() }
+
+private val LocalLetra = staticCompositionLocalOf<FontFamily> { FontFamily.Default }
+
+/** Letra en uso, para lo que se escribe dentro de un dibujo. */
+val letraActual: FontFamily
+    @Composable @ReadOnlyComposable get() = LocalLetra.current
 
 /** Estilo en uso. */
 val estilo: Estilo
@@ -66,7 +75,7 @@ fun TemaRulemaki(elegido: Estilo, contenido: @Composable () -> Unit) {
         Font(Res.font.outfit_semi, FontWeight.SemiBold),
         Font(Res.font.outfit_negrita, FontWeight.Bold),
     )
-    CompositionLocalProvider(LocalEstilo provides elegido) {
+    CompositionLocalProvider(LocalEstilo provides elegido, LocalLetra provides outfit) {
         MaterialTheme(
             colorScheme = lightColorScheme(
                 primary = elegido.principal,

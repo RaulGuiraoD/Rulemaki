@@ -66,6 +66,17 @@ class RuletaTest {
     }
 
     @Test
+    fun la_flecha_queda_sobre_el_reto_elegido() {
+        for (cuantos in listOf(1, 2, 5, 12, 30)) repeat(40) { vez ->
+            val todos = List(cuantos) { Reto("j${it / 5}", "r${it % 5 + 1}", "Reto $it") }
+            val giro = Giro(todos[vez % cuantos], AHORA + vez)
+            val sectores = sectoresDe(todos, giro)
+            // Al girar la ruleta hacia la izquierda, bajo la flecha queda lo que estaba a esos grados.
+            assertEquals(giro.reto, sectores[(-anguloDe(todos, giro) / (360f / sectores.size)).toInt()])
+        }
+    }
+
+    @Test
     fun cada_perdedor_gira_la_suya_una_sola_vez() {
         val mesa = mesaCon("ana", "luis", "eva", estado = Estado.RULETA).conPiezas("ana" to 9, "luis" to 2, "eva" to 2)
         assertTrue(puedeGirar(mesa, "luis", "luis", AHORA))

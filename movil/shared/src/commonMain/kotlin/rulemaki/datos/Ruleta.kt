@@ -54,6 +54,16 @@ fun sectoresDe(escritos: List<Reto>, giro: Giro): List<Reto> {
     return (otros.take(MAXIMO_SECTORES - 1) + giro.reto).shuffled(azar)
 }
 
+/**
+ * Cuántos grados se gira la ruleta para que el reto elegido quede bajo la flecha, que está arriba. No cae siempre en el
+ * centro del sector, pero sí en el mismo punto en todos los móviles.
+ */
+fun anguloDe(escritos: List<Reto>, giro: Giro): Float {
+    val sectores = sectoresDe(escritos, giro)
+    val barrido = 360f / sectores.size
+    return -(sectores.indexOf(giro.reto) + 0.5f + (Random(giro.momento).nextFloat() - 0.5f) * 0.7f) * barrido
+}
+
 /** Cada perdedor gira la suya. El anfitrión gira además por los invitados y por quien no está. */
 fun puedeGirar(mesa: Mesa, quien: String, por: String, ahora: Long): Boolean {
     if (mesa.estado != Estado.RULETA || por in mesa.ruleta) return false

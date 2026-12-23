@@ -42,6 +42,7 @@ fun App(
     val enMesa = estado.codigo != null
     var eligiendoEstilo by remember { mutableStateOf(false) }
     var saliendo by remember { mutableStateOf(false) }
+    var opcionesDe by remember { mutableStateOf<String?>(null) }
     var quitando by remember { mutableStateOf<Jugador?>(null) }
 
     fun hacer(accion: suspend Partida.() -> Unit) {
@@ -64,6 +65,7 @@ fun App(
                 .windowInsetsPadding(WindowInsets.safeDrawing),
         ) {
             if (enMesa) Cabecera(estado, { eligiendoEstilo = true }) { saliendo = true }
+            if (mesa != null && estado.conectada) MandoLibre(mesa, estado.miId, estado.ocupado, partida::ahora) { hacer { cogerElMando() } }
             Box(Modifier.weight(1f)) {
                 when {
                     !enMesa -> PantallaInicio(
@@ -77,7 +79,7 @@ fun App(
                         empezar = { hacer { empezar() } },
                         cambiarAspecto = { sushi, accesorio -> hacer { cambiarAspecto(sushi, accesorio) } },
                         anadirInvitado = { nombre, sushi -> hacer { anadirInvitado(nombre, sushi, Accesorio.NINGUNO) } },
-                        quitar = { quitando = it },
+                        verOpciones = { opcionesDe = it.id },
                     )
                     mesa.estado == Estado.JUGANDO -> {
                         val mio = mesa.marcadorDe(estado.miId.orEmpty())
@@ -85,9 +87,11 @@ fun App(
                         else PantallaMesa(
                             estado, mesa, partida::ahora, partida::contar,
                             terminar = { hacer { terminar(it) } }, volverAComer = { hacer { volverAComer(it) } },
+                            verOpciones = { opcionesDe = it.id },
                         )
                     }
-                    else -> PantallaFinal(estado, mesa) { hacer { jugarOtraVez() } }
+                    mesa.estado == Estado.CLASIFICACION -> PantallaFinal(mesa, estado.ocupado) { hacer { abrirRuleta() } }
+                    else -> PantallaRuleta(estado, mesa, partida::ahora, girar = { hacer { girar(it) } }, otraVez = { hacer { jugarOtraVez() } })
                 }
                 // Arriba, para no tapar los botones de contar.
                 SnackbarHost(avisos, Modifier.align(Alignment.TopCenter)) {
@@ -104,8 +108,16 @@ fun App(
             shape = esquinas,
         )
         if (saliendo && enMesa) Confirmacion("¿Salir de la mesa?", alSalir(estado), "Salir", { hacer { salir() } }) { saliendo = false }
+        // Si mientras tanto se cierra el recuento o cambia el mando, las opciones desaparecen.
+        val conOpciones = mesa?.jugador(opcionesDe)?.takeIf { estado.soyAnfitrion && (mesa.estado == Estado.ESPERA || mesa.estado == Estado.JUGANDO) }
+        if (mesa != null && conOpciones != null) OpcionesJugador(
+            conOpciones, mesa,
+            terminar = { hacer { terminar(conOpciones.id) } },
+            darElMando = { hacer { pasarElMando(conOpciones.id) } },
+            quitar = { quitando = conOpciones },
+        ) { opcionesDe = null }
         quitando?.let { jugador ->
-            Confirmacion("¿Quitar a ${jugador.nombre}?", "Dejará de estar en la mesa.", "Quitar", { hacer { quitarJugador(jugador.id) } }) { quitando = null }
+            Confirmacion("¿Quitar a ${jugador.nombre}?", if (mesa?.estado == Estado.JUGANDO) "Se perderán sus piezas y sus retos." else "Dejará de estar en la mesa.", "Quitar", { hacer { quitarJugador(jugador.id) } }) { quitando = null }
         }
     }
 }
