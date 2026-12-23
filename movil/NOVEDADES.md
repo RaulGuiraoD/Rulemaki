@@ -1,7 +1,7 @@
-- Primera versión de prueba: la app se abre y recuerda tu nombre. Todavía no se puede jugar.
-- Muestra de tres sushis en estilo chibi, pixel art y anime.
-- Ya se puede crear una mesa, unirse con código o enlace, escribir retos y contar piezas entre varios.
-- Podio y ruleta de retos, con el mismo giro en todos los móviles.
-- El anfitrión puede dar a alguien por terminado, quitarlo o pasarle el mando.
 - La mesa es redonda y os sentáis alrededor.
+- Las piezas vuelan hasta quien las come, y los platos se van apilando: uno cada cinco piezas.
+- Toca tu sushi para hacer un gesto: «¿Ya está?», «¡Voy a por ti!», reír, sudar o aplaudir.
+- El móvil vibra un poco al contar (solo en Android).
+- En «Estilo» puedes quitar las animaciones y la vibración.
+- Gasta menos batería.
 - En la web vuelve a verse el signo del botón «–1».
