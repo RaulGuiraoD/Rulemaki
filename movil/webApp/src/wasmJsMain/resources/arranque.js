@@ -21,6 +21,12 @@ async function pedirBloqueo() {
 document.addEventListener('visibilitychange', pedirBloqueo);
 
 window.navegador = {
+    // El código que va detrás de # en los enlaces compartidos. Se quita de la dirección para que recargar no lo repita.
+    codigoDelEnlace() {
+        const codigo = location.hash.slice(1, 20);
+        if (codigo) history.replaceState(null, '', location.pathname + location.search);
+        return codigo;
+    },
     // Menú de compartir del móvil. En un ordenador sin él, copia el texto.
     compartir(texto) {
         const copiar = () => navigator.clipboard?.writeText(texto).then(() => alert('Copiado. Ya puedes pegarlo en un mensaje.'));
@@ -52,3 +58,6 @@ const dentro = (nodo, posicion) => nodo ? Math.min(posicion, largo(nodo)) : posi
 Selection.prototype.setBaseAndExtent = function (nodo, inicio, otroNodo, fin) {
     return seleccionar.call(this, nodo, dentro(nodo, inicio), otroNodo, dentro(otroNodo, fin));
 };
+
+// Abrir otro enlace con la app ya abierta solo cambia lo que va detrás de #, y eso no recarga la página.
+window.addEventListener('hashchange', () => { if (location.hash.length > 1) location.reload(); });

@@ -21,10 +21,12 @@ interface Dibujo {
 
 private const val CICLO = 3200
 
-/** Un sushi con su cara y su accesorio, en el estilo en uso. */
+/** Un sushi con su cara y su accesorio, en el estilo en uso salvo que se pida otro [dibujo]. */
 @Composable
-fun Avatar(sushi: Sushi, accesorio: Accesorio, animo: Animo, modifier: Modifier = Modifier, animado: Boolean = true) {
-    val dibujo = estilo.dibujo
+fun Avatar(
+    sushi: Sushi, accesorio: Accesorio, animo: Animo, modifier: Modifier = Modifier,
+    animado: Boolean = true, dibujo: Dibujo = estilo.dibujo,
+) {
     val descripcion = if (accesorio == Accesorio.NINGUNO) "${sushi.nombre}, ${animo.nombre.lowercase()}"
     else "${sushi.nombre} con ${accesorio.nombre.lowercase()}, ${animo.nombre.lowercase()}"
     val lienzo = modifier.semantics { contentDescription = descripcion }

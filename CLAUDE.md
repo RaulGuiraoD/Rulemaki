@@ -42,7 +42,7 @@ Sigue la forma de trabajar de dos apps suyas: [BinGO](https://github.com/RaulGui
 |---|---|
 | `movil/shared/.../datos/` | La mesa (`Mesa.kt`), las reglas (`Reglas.kt`), la ruleta (`Ruleta.kt`), el contador (`Contador.kt`), los aspectos y lo que recuerda el móvil |
 | `movil/shared/.../red/` | La conexión: `Partida.kt` une las pantallas con Firebase; `Configuracion.kt` tiene la dirección y la clave pública |
-| `movil/shared/.../ui/` | Pantallas en Compose y estilos (`Estilos.kt`) |
+| `movil/shared/.../ui/` | Pantallas en Compose y estilos (`Estilos.kt`). `App.kt` elige la pantalla según el estado de la mesa |
 | `movil/shared/.../ui/dibujos/` | Los sushis: `Vectorial.kt` (parte común), `Chibi.kt`, `Anime.kt` y `Pixel.kt` |
 | `movil/androidApp/` | Arranque en Android |
 | `movil/webApp/` | Arranque web, `index.html`, `arranque.js` (lo que se pide al navegador) y `sw.js` (guarda la app en el móvil) |
@@ -76,10 +76,11 @@ Para sacar una versión, sigue `movil/README.md`. El número está solo en `movi
 - **Cada función de `Partida.kt` que escribe tiene su regla en `reglas.json`.** El Firebase de las pruebas no aplica las reglas: si cambias qué se envía, cambia también `probar_reglas.py`.
 - **Nada de `Path` al arrancar.** Las pruebas se ejecutan sin móvil y ahí no existe: créalos al dibujar o con `by lazy`.
 - **Si GitHub falla con "Plugin … was not found",** suele ser un corte al descargar: vuelve a lanzar la ejecución antes de tocar nada.
+- **Para probar varios jugadores en un ordenador,** sirve la web en puertos distintos de `localhost`: cada puerto es otra persona. Dos pestañas del mismo puerto son la misma.
 - **`gh-pages`** es la web publicada. No se toca a mano ni se borra.
 
 ## Estado
 
-Fase 4 de 10: conexión con Firebase y reglas de seguridad. Ninguna pantalla las usa todavía: eso es la fase 5.
+Fase 5 de 10, primera parte: inicio, espera, retos y mesa. `PantallaFinal.kt` es provisional: faltan el podio, la ruleta, las opciones del anfitrión durante la partida y la firma del APK.
 
-Los tres estilos de la muestra están aprobados por Raúl (23 de diciembre de 2026). Hay 3 sushis de los 14; los otros 11 van en las fases 7, 8 y 9. `PantallaMuestra.kt` es provisional.
+Los tres estilos de la muestra están aprobados por Raúl (23 de diciembre de 2026). Hay 3 sushis de los 14; los otros 11 van en las fases 7, 8 y 9.
