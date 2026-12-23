@@ -28,6 +28,20 @@ class SitiosTest {
     }
 
     @Test
+    fun los_platos_no_tapan_a_nadie_ni_el_total() {
+        for (cuantos in 2..12) {
+            val m = mesa(cuantos, 343f, 540f)
+            m.platos.forEachIndexed { i, plato ->
+                assertTrue(plato.x in 0f..343f && plato.y in 0f..m.alto, "$cuantos: el plato $i se sale")
+                assertTrue(abs(plato.x - m.centro.x) > 40 || abs(plato.y - m.centro.y) > 36, "$cuantos: el plato $i tapa el total")
+                m.sitios.forEachIndexed { j, sitio ->
+                    if (i != j) assertTrue(abs(plato.x - sitio.x) >= m.anchoSitio / 2 || abs(plato.y - sitio.y) >= m.altoSitio / 2, "$cuantos: el plato $i tapa a $j")
+                }
+            }
+        }
+    }
+
+    @Test
     fun en_una_pantalla_minuscula_tambien_termina() {
         for (cuantos in 2..12) assertEquals(cuantos, mesaRedonda(cuantos, 120f, 80f, 90f, 30f).sitios.size)
     }

@@ -4,10 +4,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.lightColorScheme
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.TextStyle
@@ -15,12 +12,14 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.Font
 import rulemaki.recursos.Res
 import rulemaki.recursos.outfit_negrita
 import rulemaki.recursos.outfit_normal
 import rulemaki.recursos.outfit_semi
 import rulemaki.ui.dibujos.Dibujo
+import kotlin.time.TimeSource
 
 /**
  * Aspecto completo de la app. Las pantallas nunca usan un color directamente.
@@ -61,6 +60,21 @@ private val LocalLetra = staticCompositionLocalOf<FontFamily> { FontFamily.Defau
 val letraActual: FontFamily
     @Composable @ReadOnlyComposable get() = LocalLetra.current
 
+private val LocalAnimaciones = staticCompositionLocalOf { true }
+private val LocalReloj = staticCompositionLocalOf<State<Float>> { mutableFloatStateOf(0f) }
+
+/** Si se pueden mover los dibujos. Cada persona las puede quitar en su móvil. */
+val animaciones: Boolean
+    @Composable @ReadOnlyComposable get() = LocalAnimaciones.current
+
+/** Va de 0 a 1 y vuelve a empezar. Lo comparten todos los sushis de la pantalla. */
+val reloj: State<Float>
+    @Composable @ReadOnlyComposable get() = LocalReloj.current
+
+private const val CICLO_MS = 3_200L
+/** Unas 20 imágenes por segundo bastan para respirar y parpadear, y gastan mucha menos batería. */
+private const val PASO_MS = 50L
+
 /** Estilo en uso. */
 val estilo: Estilo
     @Composable @ReadOnlyComposable get() = LocalEstilo.current
@@ -69,13 +83,23 @@ val esquinas: Shape
     @Composable @ReadOnlyComposable get() = RoundedCornerShape(estilo.radio)
 
 @Composable
-fun TemaRulemaki(elegido: Estilo, contenido: @Composable () -> Unit) {
+fun TemaRulemaki(elegido: Estilo, animado: Boolean, contenido: @Composable () -> Unit) {
     val outfit = FontFamily(
         Font(Res.font.outfit_normal, FontWeight.Normal),
         Font(Res.font.outfit_semi, FontWeight.SemiBold),
         Font(Res.font.outfit_negrita, FontWeight.Bold),
     )
-    CompositionLocalProvider(LocalEstilo provides elegido, LocalLetra provides outfit) {
+    val pulso = remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(animado) {
+        val inicio = TimeSource.Monotonic.markNow()
+        while (animado) {
+            pulso.floatValue = inicio.elapsedNow().inWholeMilliseconds % CICLO_MS / CICLO_MS.toFloat()
+            delay(PASO_MS)
+            // Con la app en segundo plano no hay fotogramas: aquí se queda parado.
+            withFrameNanos {}
+        }
+    }
+    CompositionLocalProvider(LocalEstilo provides elegido, LocalLetra provides outfit, LocalAnimaciones provides animado, LocalReloj provides pulso) {
         MaterialTheme(
             colorScheme = lightColorScheme(
                 primary = elegido.principal,

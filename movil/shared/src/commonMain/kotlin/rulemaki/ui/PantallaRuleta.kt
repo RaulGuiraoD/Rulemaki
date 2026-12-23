@@ -85,9 +85,11 @@ private fun SuRuleta(jugador: Jugador, estado: EstadoPartida, mesa: Mesa, hora: 
     }
 
     val angulo = remember { Animatable(0f) }
+    val animar = animaciones
     LaunchedEffect(giro) {
         if (giro == null) return@LaunchedEffect
-        angulo.animateTo(-360f * VUELTAS + anguloDe(retos, giro), tween(DURACION_GIRO_MS, easing = frenado))
+        if (animar) angulo.animateTo(-360f * VUELTAS + anguloDe(retos, giro), tween(DURACION_GIRO_MS, easing = frenado))
+        else angulo.snapTo(anguloDe(retos, giro))
         delay(PAUSA_MS)
         acabado = true
     }

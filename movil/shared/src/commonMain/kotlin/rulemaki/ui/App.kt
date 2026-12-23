@@ -7,6 +7,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -22,7 +24,7 @@ private const val ESPERA_AVISO_MS = 4_000L
 /**
  * La pantalla que se ve depende solo del estado de la mesa, así todos los móviles cambian a la vez.
  * [pintarBarras] ajusta lo que rodea a la app: la barra de la hora en Android y el navegador en la web.
- * [compartir] abre el menú de compartir del móvil. [mantenerEncendida] evita que se apague la pantalla en la mesa.
+ * [puedeVibrar] es solo de Android: el iPhone no deja a las webs. [compartir] abre el menú de compartir del móvil. [mantenerEncendida] evita que se apague la pantalla en la mesa.
  */
 @Composable
 fun App(
@@ -32,6 +34,7 @@ fun App(
     compartir: (String) -> Unit,
     mantenerEncendida: (Boolean) -> Unit,
     pintarBarras: (Estilo) -> Unit,
+    puedeVibrar: Boolean = false,
 ) {
     val estado by partida.estado.collectAsState()
     val datos by preferencias.datos.collectAsState()
@@ -49,6 +52,9 @@ fun App(
         alcance.launch { partida.accion() }
     }
 
+    val haptica = LocalHapticFeedback.current
+    val vibrar = { if (puedeVibrar && datos.vibracion) haptica.performHapticFeedback(HapticFeedbackType.KeyboardTap) }
+
     LaunchedEffect(estado.aviso) {
         estado.aviso?.let {
             avisos.showSnackbar(it)
@@ -58,7 +64,7 @@ fun App(
     LaunchedEffect(enMesa) { mantenerEncendida(enMesa) }
     LaunchedEffect(elegido) { pintarBarras(elegido) }
 
-    TemaRulemaki(elegido) {
+    TemaRulemaki(elegido, datos.animaciones) {
         Column(
             Modifier.fillMaxSize()
                 .background(Brush.verticalGradient(listOf(estilo.fondo, estilo.fondoAbajo)))
@@ -88,6 +94,7 @@ fun App(
                             estado, mesa, partida::ahora, partida::contar,
                             terminar = { hacer { terminar(it) } }, volverAComer = { hacer { volverAComer(it) } },
                             verOpciones = { opcionesDe = it.id },
+                            vibrar = vibrar, hacerGesto = { hacer { hacerGesto(it) } },
                         )
                     }
                     mesa.estado == Estado.CLASIFICACION -> PantallaFinal(mesa, estado.ocupado) { hacer { abrirRuleta() } }
@@ -103,7 +110,13 @@ fun App(
         if (eligiendoEstilo) AlertDialog(
             onDismissRequest = { eligiendoEstilo = false },
             title = { Text("Estilo", fontWeight = FontWeight.Bold) },
-            text = { ElegirEstilo(elegido, sushiDe(datos.sushi), accesorioDe(datos.accesorio), preferencias::ponerEstilo) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ElegirEstilo(elegido, sushiDe(datos.sushi), accesorioDe(datos.accesorio), preferencias::ponerEstilo)
+                    Interruptor("Animaciones", datos.animaciones, preferencias::ponerAnimaciones)
+                    if (puedeVibrar) Interruptor("Vibrar al contar", datos.vibracion, preferencias::ponerVibracion)
+                }
+            },
             confirmButton = { TextButton({ eligiendoEstilo = false }) { Text("Hecho") } },
             shape = esquinas,
         )

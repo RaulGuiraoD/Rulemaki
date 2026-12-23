@@ -136,8 +136,9 @@ El estilo y el mantel se quedan en cada móvil. El sushi y el accesorio se compa
 ## La mesa
 
 - Tu sushi va abajo, más grande, junto a los botones. Los demás, alrededor.
-- La pieza vuela al sushi, mastica y sale el +1. Los platos se apilan a su lado.
-- Gestos: «¿Ya está?», «Voy a por ti», reír, sudar y aplaudir. El servidor no admite más de uno cada 2 segundos por persona, y el nuevo sustituye al anterior.
+- La pieza vuela del centro de la mesa al sushi, mastica y sale el +1. Los platos se apilan delante de cada uno, sin tapar a nadie ni el total.
+- Gestos: «¿Ya está?», «Voy a por ti», reír, sudar y aplaudir. El servidor no admite más de uno cada 2 segundos por persona, y el nuevo sustituye al anterior. Salen al tocar tu sushi, en un panel dentro de la mesa: un menú normal se traga la siguiente pulsación, y +1 tiene que funcionar siempre.
+- En «Estilo» se pueden quitar las animaciones y, en Android, la vibración. Los sushis se mueven a unas 20 imágenes por segundo para gastar menos batería.
 - **Las animaciones se deducen** comparando la mesa de antes con la de ahora, como en BinGO. Por el servidor solo pasan el total y el gesto.
 - **Nunca bloquean.** El número cambia al pulsar. Si llega otra pieza a mitad de un vuelo, no hace cola.
 - Se pueden quitar. Al entrar en una mesa empezada no se repite lo que ya ha pasado.

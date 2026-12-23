@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -40,6 +41,8 @@ fun PantallaMesa(
     terminar: (String) -> Unit,
     volverAComer: (String) -> Unit,
     verOpciones: (Jugador) -> Unit,
+    vibrar: () -> Unit,
+    hacerGesto: (Gesto) -> Unit,
 ) {
     val yo = estado.yo ?: return
     val hora by rememberHora(ahora)
@@ -50,11 +53,11 @@ fun PantallaMesa(
                 if (invitados.isNotEmpty()) {
                     // Con muchos invitados se desplazan aquí dentro, para no quitarle sitio a la mesa.
                     Column(Modifier.heightIn(max = 124.dp).verticalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) {
-                        invitados.forEach { key(it.id) { FilaInvitado(it, estado, contar, terminar, volverAComer) } }
+                        invitados.forEach { key(it.id) { FilaInvitado(it, estado, { id, cuantas -> vibrar(); contar(id, cuantas) }, terminar, volverAComer) } }
                     }
                     HorizontalDivider(color = estilo.hueco)
                 }
-                LoMio(yo, mesa, estado, contar, terminar, volverAComer)
+                LoMio(yo, mesa, estado, { id, cuantas -> vibrar(); contar(id, cuantas) }, terminar, volverAComer)
             }
         }
     }
@@ -63,12 +66,12 @@ fun PantallaMesa(
         // Con el móvil tumbado no caben las dos partes: se desplaza todo, con lo mío primero.
         if (maxHeight < 480.dp) Column(Modifier.widthIn(max = ANCHO_MAXIMO).fillMaxSize().verticalScroll(rememberScrollState())) {
             abajo()
-            Alrededor(yo, mesa, estado, hora, 400.dp, verOpciones)
+            Alrededor(yo, mesa, estado, ahora, hora, 400.dp, verOpciones, hacerGesto)
         }
         else Column(Modifier.widthIn(max = ANCHO_MAXIMO).fillMaxSize()) {
             BoxWithConstraints(Modifier.weight(1f)) {
                 val alto = maxHeight
-                Box(Modifier.verticalScroll(rememberScrollState())) { Alrededor(yo, mesa, estado, hora, alto, verOpciones) }
+                Box(Modifier.verticalScroll(rememberScrollState())) { Alrededor(yo, mesa, estado, ahora, hora, alto, verOpciones, hacerGesto) }
             }
             abajo()
         }
@@ -77,7 +80,10 @@ fun PantallaMesa(
 
 /** La mesa redonda. Cada móvil la ve desde su sitio: el mismo orden, pero con su dueño abajo. */
 @Composable
-private fun Alrededor(yo: Jugador, mesa: Mesa, estado: EstadoPartida, hora: Long, alto: Dp, verOpciones: (Jugador) -> Unit) {
+private fun Alrededor(
+    yo: Jugador, mesa: Mesa, estado: EstadoPartida, ahora: () -> Long, hora: Long, alto: Dp,
+    verOpciones: (Jugador) -> Unit, hacerGesto: (Gesto) -> Unit,
+) {
     val miSitio = mesa.jugadores.indexOfFirst { it.id == yo.id }.coerceAtLeast(0)
     val sentados = mesa.jugadores.drop(miSitio) + mesa.jugadores.take(miSitio)
     BoxWithConstraints(Modifier.fillMaxWidth().padding(8.dp)) {
@@ -92,13 +98,25 @@ private fun Alrededor(yo: Jugador, mesa: Mesa, estado: EstadoPartida, hora: Long
             val (tabla, canto) = estilo.mesa to estilo.cantoMesa
             Canvas(Modifier.align(Alignment.Center).size(redonda.radioX.dp * 2, redonda.radioY.dp * 2)) { with(dibujo) { mesa(tabla, canto) } }
             Centro(sentados.sumOf { estado.piezasDe(it.id) }, faltaParaCerrar(mesa, hora), Modifier.align(Alignment.Center).width(redonda.radioX.dp))
+            var conGestos by remember { mutableStateOf(false) }
+            PanelGestos(conGestos, redonda.cabezas[0].y - redonda.sushi / 2, { conGestos = false }, hacerGesto)
             sentados.forEachIndexed { i, jugador ->
                 key(jugador.id) {
                     val sitio = redonda.sitios[i]
                     val lugar = Modifier.offset(sitio.x.dp - redonda.anchoSitio.dp / 2, sitio.y.dp - redonda.altoSitio.dp / 2)
                         .width(redonda.anchoSitio.dp).zIndex(sitio.y)
-                    val tocable = if (estado.soyAnfitrion && jugador.id != yo.id) lugar.clip(esquinas).clickable(onClickLabel = "Ver opciones") { verOpciones(jugador) } else lugar
-                    Sentado(jugador, jugador.id == yo.id, mesa, estado, hora, redonda, tocable)
+                    val soyYo = jugador.id == yo.id
+                    val tocable = when {
+                        soyYo -> lugar.clip(esquinas).clickable(onClickLabel = "Hacer un gesto") { conGestos = !conGestos }
+                        estado.soyAnfitrion -> lugar.clip(esquinas).clickable(onClickLabel = "Ver opciones") { verOpciones(jugador) }
+                        else -> lugar
+                    }
+                    val (movimientos, gesto) = rememberMovimientos(mesa.gestos[jugador.id], ahora)
+                    Sentado(jugador, soyYo, mesa, estado, hora, redonda, movimientos, tocable)
+                    val piezas = estado.piezasDe(jugador.id)
+                    Platos(piezas, redonda.platos[i], redonda.anchoPlato)
+                    Vuelos(piezas, redonda.centro, redonda.cabezas[i], movimientos)
+                    if (gesto != null) Bocadillo(gesto.dicho, Sitio(sitio.x, sitio.y - redonda.altoSitio / 2 + redonda.sushi * 0.42f), redonda.ancho)
                 }
             }
         }
@@ -124,7 +142,7 @@ private const val ALTO_PIEZAS = 22
 private const val ALTO_SITUACION = 13
 
 @Composable
-private fun Sentado(jugador: Jugador, soyYo: Boolean, mesa: Mesa, estado: EstadoPartida, hora: Long, redonda: MesaRedonda, modifier: Modifier) {
+private fun Sentado(jugador: Jugador, soyYo: Boolean, mesa: Mesa, estado: EstadoPartida, hora: Long, redonda: MesaRedonda, movimientos: Movimientos, modifier: Modifier) {
     val marcador = mesa.marcadorDe(jugador.id).copy(piezas = estado.piezasDe(jugador.id))
     val ausente = !soyYo && !jugador.aMano && marcador.terminado == null && estaAusente(mesa, jugador.id, hora)
     val situacion = when {
@@ -138,7 +156,7 @@ private fun Sentado(jugador: Jugador, soyYo: Boolean, mesa: Mesa, estado: Estado
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         // Quien no está se ve apagado, también cuando no cabe escribirlo.
-        Avatar(jugador.sushi, jugador.accesorio, animoDe(marcador), Modifier.size(redonda.sushi.dp).alpha(if (ausente) 0.45f else 1f))
+        Avatar(jugador.sushi, jugador.accesorio, animoDe(marcador), Modifier.size(redonda.sushi.dp).graphicsLayer(movimientos::aplicar).alpha(if (ausente) 0.45f else 1f))
         Surface(
             Modifier.fillMaxWidth(), shape = RoundedCornerShape(estilo.radio / 2), color = estilo.panel, contentColor = estilo.texto,
             border = if (soyYo) BorderStroke(2.dp, estilo.principal) else null,

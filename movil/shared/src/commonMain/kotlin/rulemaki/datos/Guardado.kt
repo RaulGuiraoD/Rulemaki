@@ -11,6 +11,8 @@ data class Guardado(
     val sushi: String = "",
     val accesorio: String = "",
     val estilo: String = "",
+    val animaciones: Boolean = true,
+    val vibracion: Boolean = true,
     val llave: String? = null,
     val mesa: String? = null,
     val cuentas: Cuentas = Cuentas(),
