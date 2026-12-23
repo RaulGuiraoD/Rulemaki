@@ -13,6 +13,10 @@ enum class Accesorio(val nombre: String) {
     GAFAS("Gafas"),
 }
 
+/** Si llega uno que esta versión no conoce, se usa el primero. */
+fun sushiDe(texto: String?): Sushi = Sushi.entries.find { it.name == texto } ?: Sushi.entries.first()
+fun accesorioDe(texto: String?): Accesorio = Accesorio.entries.find { it.name == texto } ?: Accesorio.NINGUNO
+
 /** Cómo está cada uno según lo que lleva comido. */
 enum class Animo(val nombre: String) {
     CONTENTO("Contento"),

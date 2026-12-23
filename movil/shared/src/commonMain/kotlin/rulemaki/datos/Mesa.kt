@@ -19,6 +19,17 @@ data class Marcador(val piezas: Int = 0, val listo: Boolean = false, val termina
 /** Un reto se reconoce por quién lo escribió y su clave. Las sugerencias tienen como autor [AUTOR_SUGERENCIAS]. */
 data class Reto(val autor: String, val clave: String, val texto: String)
 
+/** Los piques rápidos que se ven sobre el sushi de quien los hace. */
+enum class Gesto(val texto: String) {
+    YA_ESTA("¿Ya está?"),
+    VOY_A_POR_TI("Voy a por ti"),
+    REIR("Reír"),
+    SUDAR("Sudar"),
+    APLAUDIR("Aplaudir"),
+}
+
+data class GestoHecho(val gesto: Gesto, val momento: Long)
+
 /** Lo que le ha tocado a alguien en la ruleta. */
 data class Giro(val reto: Reto, val momento: Long)
 
@@ -32,6 +43,7 @@ data class Mesa(
     val marcador: Map<String, Marcador> = emptyMap(),
     /** Última señal de cada móvil. Quien sale de la mesa a mitad de partida deja de estar aquí. */
     val visto: Map<String, Long> = emptyMap(),
+    val gestos: Map<String, GestoHecho> = emptyMap(),
     val ruleta: Map<String, Giro> = emptyMap(),
 ) {
     fun jugador(id: String?): Jugador? = jugadores.find { it.id == id }

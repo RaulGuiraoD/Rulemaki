@@ -16,6 +16,10 @@ const val ESPERA_CIERRE_MS = 10_000L
 const val MANDO_LIBRE_MS = 300_000L
 /** Cada móvil da señal una vez por minuto: con dos perdidas se le da por ausente. */
 const val AUSENTE_MS = 150_000L
+/** Entre dos gestos de la misma persona. El servidor rechaza los que lleguen antes. */
+const val ESPERA_GESTO_MS = 2_000L
+/** Cambia si cambia lo que se guarda de una mesa. Una app antigua no entra en una mesa más nueva. */
+const val VERSION_MESA = 1
 
 private const val PIEZAS_LLENO = 12
 private const val PIEZAS_EXPLOTANDO = 24

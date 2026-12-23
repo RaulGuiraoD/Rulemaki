@@ -74,20 +74,20 @@ De BinGO se reutilizan el transporte (REST y avisos en directo), la identidad an
 ### Datos
 
 ```
-salas/<código>/
+mesas/<código>/
   info/       version, anfitrion, creadaEn, partida, estado, minimo
-  asientos/   <0 a 11>: id de quien se sienta
+  asientos/   <s0 a s11>: id de quien se sienta
   jugadores/  <id>: nombre, sushi, accesorio, asiento, entrada, aMano
   visto/      <id>: última señal de ese móvil
   marcador/   <id>: piezas, listo, terminado (hora)
   gestos/     <id>: tipo, momento
   ruleta/     <id>: autor, reto, texto, momento
-retos/<código>/<partida>/<id>/  r1 … r5
+retos/<código>/<id>/  partida, r1 … r5
 ```
 
 `estado` pasa por `espera`, `jugando`, `clasificacion` y `ruleta`.
 
-**Por qué los retos van aparte.** En Firebase, quien puede leer una carpeta puede leer todo lo que hay dentro. Como la sala se lee entera, unos retos guardados en ella los vería cualquiera aunque la app no los enseñara.
+**Por qué los retos van aparte.** En Firebase, quien puede leer una carpeta puede leer todo lo que hay dentro. Como la mesa se lee entera, unos retos guardados en ella los vería cualquiera aunque la app no los enseñara.
 
 **Por qué hay asientos numerados.** Las reglas de Firebase no saben contar ni recorrer una lista. Con 12 asientos fijos, el servidor sí puede impedir que entre el número 13 y comprobar uno por uno que todos han terminado.
 

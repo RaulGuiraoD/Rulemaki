@@ -4,9 +4,21 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-/** Lo poco que recuerda el móvil. */
+/** Lo poco que recuerda el móvil. [llave] renueva la identidad anónima y [mesa] permite volver tras cerrar la app. */
 @Serializable
-data class Guardado(val nombre: String = "", val estilo: String = "")
+data class Guardado(
+    val nombre: String = "",
+    val sushi: String = "",
+    val accesorio: String = "",
+    val estilo: String = "",
+    val llave: String? = null,
+    val mesa: String? = null,
+    val cuentas: Cuentas = Cuentas(),
+)
+
+/** Las piezas que cuenta este móvil: las suyas y, si es el anfitrión, las de los invitados. Solo valen para esa partida. */
+@Serializable
+data class Cuentas(val mesa: String = "", val partida: Int = 0, val de: Map<String, Contador> = emptyMap())
 
 /** Dónde se guarda el texto en cada sistema. */
 interface Almacen {

@@ -18,6 +18,7 @@ Está hecha con Kotlin y Compose Multiplatform, con un solo código, y las mesas
 | Carpeta | Contenido |
 |---|---|
 | [`movil/`](movil) | La app. Cómo compilarla y publicarla, en su [README](movil/README.md) |
+| [`servidor/`](servidor) | Las reglas de seguridad de Firebase y su comprobación |
 | [`docs/`](docs) | [Diseño](docs/diseno.md) |
 
 ## Autor
