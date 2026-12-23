@@ -60,6 +60,22 @@ object Pixel : Dibujo {
         ovalo(1, tabla)
     }
 
+    override fun DrawScope.plato(ancho: Float, alto: Float, color: Color, borde: Color) {
+        val lado = floor(ancho / 14).coerceAtLeast(1f)
+        fun fila(y: Int, margen: Int, color: Color) = drawRect(color, Offset(margen * lado, y * lado), Size((14 - margen * 2) * lado, lado))
+        fila(0, 2, borde)
+        for (y in 1..2) { fila(y, 0, borde); fila(y, 1, color) }
+        fila(3, 2, borde)
+    }
+
+    override fun DrawScope.pieza() {
+        val lado = floor(size.minDimension / PIEZA.size).coerceAtLeast(1f)
+        PIEZA.forEachIndexed { j, fila -> fila.forEachIndexed { i, letra -> PALETA_PIEZA[letra]?.let { drawRect(it, Offset(i * lado, j * lado), Size(lado, lado)) } } }
+    }
+
+    /** Los cuadros girados no quedan bien. */
+    override val giroPieza get() = 0f
+
     override fun DrawScope.avatar(sushi: Sushi, accesorio: Accesorio, animo: Animo, t: Float) {
         // Los cuadros miden píxeles enteros para que los bordes salgan nítidos.
         val lado = floor(size.minDimension / CUADROS).coerceAtLeast(1f)
@@ -238,6 +254,19 @@ private val VAPOR = listOf(
     "g.",
     "gg",
     ".g",
+)
+
+private val PALETA_PIEZA = mapOf('o' to Color(0xFF23403A), 'w' to Color(0xFFFFFDF5), 'n' to Color(0xFFFF8052))
+
+internal val PIEZA = listOf(
+    "..oooo..",
+    ".owwwwo.",
+    "owwnnwwo",
+    "ownnnnwo",
+    "ownnnnwo",
+    "owwnnwwo",
+    ".owwwwo.",
+    "..oooo..",
 )
 
 private val GOTA = listOf(

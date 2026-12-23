@@ -1,5 +1,6 @@
 package rulemaki.ui
 
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -13,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -89,4 +91,16 @@ fun Confirmacion(titulo: String, texto: String, boton: String, alAceptar: () -> 
         dismissButton = { TextButton(alCerrar) { Text("Cancelar") } },
         shape = esquinas,
     )
+}
+
+/** Un ajuste de sí o no. Se toca en toda la fila. */
+@Composable
+fun Interruptor(texto: String, encendido: Boolean, cambiar: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().toggleable(encendido, role = Role.Switch, onValueChange = cambiar).padding(vertical = 4.dp),
+        Arrangement.SpaceBetween, Alignment.CenterVertically,
+    ) {
+        Text(texto, color = estilo.texto, fontWeight = FontWeight.SemiBold)
+        Switch(encendido, onCheckedChange = null)
+    }
 }

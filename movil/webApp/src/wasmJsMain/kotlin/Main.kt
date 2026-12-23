@@ -28,6 +28,6 @@ fun main() {
     ComposeViewport("app") {
         LaunchedEffect(Unit) { quitarPantallaDeCarga() }
         LaunchedEffect(Unit) { partida.sincronizar() }
-        App(partida, preferencias, codigo, ::compartir, ::mantenerEncendida) { pintarFondo(it.fondo.hex(), it.fondoAbajo.hex()) }
+        App(partida, preferencias, codigo, ::compartir, ::mantenerEncendida, pintarBarras = { pintarFondo(it.fondo.hex(), it.fondoAbajo.hex()) })
     }
 }

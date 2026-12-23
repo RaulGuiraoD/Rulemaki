@@ -34,7 +34,7 @@ class MainActivity : ComponentActivity() {
         // Solo con la app a la vista: al volver se conecta de nuevo y recibe lo que haya cambiado.
         lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { app.partida.sincronizar() } }
         setContent {
-            App(app.partida, app.preferencias, compartir = ::compartir, mantenerEncendida = ::mantenerEncendida, pintarBarras = ::pintarBarras)
+            App(app.partida, app.preferencias, compartir = ::compartir, mantenerEncendida = ::mantenerEncendida, pintarBarras = ::pintarBarras, puedeVibrar = true)
         }
     }
 

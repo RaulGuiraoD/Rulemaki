@@ -15,6 +15,16 @@ class PreferenciasTest {
     }
 
     @Test
+    fun los_ajustes_se_recuerdan_y_vienen_encendidos() {
+        val almacen = AlmacenDePrueba("""{"nombre":"Ana"}""")
+        val preferencias = Preferencias(almacen)
+        assertEquals(true to true, preferencias.datos.value.run { animaciones to vibracion })
+        preferencias.ponerAnimaciones(false)
+        preferencias.ponerVibracion(false)
+        assertEquals(false to false, Preferencias(almacen).datos.value.run { animaciones to vibracion })
+    }
+
+    @Test
     fun los_nombres_se_limpian_y_se_recortan() {
         assertEquals("Ana María", limpiarNombre("  Ana \n  María "))
         assertEquals("abcdefghijklmn", limpiarNombre("abcdefghijklmnopq"))

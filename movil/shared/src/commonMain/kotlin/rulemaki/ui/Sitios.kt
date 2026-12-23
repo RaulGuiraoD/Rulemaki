@@ -28,7 +28,33 @@ class MesaRedonda(
     /** El tablero, centrado. Los sushis pisan su borde. */
     val radioX: Float,
     val radioY: Float,
-)
+    val ancho: Float,
+) {
+    val centro = Sitio(ancho / 2, alto / 2)
+    val anchoPlato = (sushi * 0.34f).coerceIn(18f, 30f)
+
+    /** El centro del sushi de cada uno: el sitio incluye también su etiqueta. */
+    val cabezas = sitios.map { Sitio(it.x, it.y - (altoSitio - sushi) / 2) }
+
+    /** Dónde empieza la pila de platos: delante de cada uno, hacia el centro. Si ahí no cabe, junto a su sushi. */
+    val platos = sitios.mapIndexed { i, sitio ->
+        val (dx, dy) = centro.x - sitio.x to centro.y - sitio.y
+        val hastaBorde = minOf((anchoSitio / 2 + anchoPlato * 0.6f) / abs(dx).coerceAtLeast(0.01f), (altoSitio / 2 + anchoPlato * 0.3f) / abs(dy).coerceAtLeast(0.01f))
+        // La pila crece hacia arriba: quien está enfrente la necesita un poco más abajo para no tapar su nombre.
+        val abajo = if (dy > altoSitio / 2) anchoPlato * 0.9f else 0f
+        val delante = Sitio(sitio.x + dx * hastaBorde, sitio.y + dy * hastaBorde + abajo)
+        val tapaElCentro = abs(delante.x - centro.x) < MEDIO_CENTRO_X + anchoPlato / 2 && delante.y > centro.y - MEDIO_CENTRO_Y && delante.y - anchoPlato * 1.4f < centro.y + MEDIO_CENTRO_Y
+        if (hastaBorde < 1 && !tapaElCentro) delante else Sitio(cabezas[i].x + sushi * 0.46f, cabezas[i].y + sushi * 0.4f)
+    }
+}
+
+/** Lo que ocupa el total de piezas, en medio de la mesa. */
+private const val MEDIO_CENTRO_X = 46f
+private const val MEDIO_CENTRO_Y = 44f
+
+/** Alto de un plato respecto a su ancho, y lo que sube cada uno sobre el de debajo respecto a su alto. */
+const val ALTO_PLATO = 0.3f
+const val PASO_PLATO = 0.42f
 
 private const val SUSHI_MAXIMO = 104
 private const val SUSHI_MINIMO = 44
@@ -61,7 +87,7 @@ private fun apretada(cuantos: Int, ancho: Float, alto: Float, etiqueta: Float): 
     val radioX = ((ancho - ANCHO_NOMBRE) / 2).coerceAtLeast(1f)
     val radioY = ((alto - h) / 2).coerceAtLeast(1f)
     val sitios = repartir(cuantos, radioX, radioY, 4f, ANCHO_NOMBRE, h).map { Sitio(it.x + ancho / 2, it.y + alto / 2) }
-    return MesaRedonda(sitios, sushi, ANCHO_NOMBRE, h, false, alto, radioX, radioY)
+    return MesaRedonda(sitios, sushi, ANCHO_NOMBRE, h, false, alto, radioX, radioY, ancho)
 }
 
 private fun buscar(cuantos: Int, ancho: Float, alto: Float, etiqueta: Float, minimo: Int, proporcion: Float, conSituacion: Boolean): MesaRedonda? {
@@ -78,7 +104,7 @@ private fun buscar(cuantos: Int, ancho: Float, alto: Float, etiqueta: Float, min
             if (sitios.indices.all { i -> (0 until i).all { j -> distancia(sitios[i], sitios[j], w, separacion) >= 0.99f } }) {
                 // Con dos no hay nadie a los lados y el tablero puede ocupar todo el ancho.
                 val libre = if (cuantos == 2) ancho / 2 - 8 else radioX + w * 0.2f
-                return MesaRedonda(sitios, sushi.toFloat(), w, h, conSituacion, alto, minOf(libre, radioY), radioY)
+                return MesaRedonda(sitios, sushi.toFloat(), w, h, conSituacion, alto, minOf(libre, radioY), radioY, ancho)
             }
         }
     }

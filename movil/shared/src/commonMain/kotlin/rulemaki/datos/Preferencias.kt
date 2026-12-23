@@ -13,6 +13,10 @@ class Preferencias(private val almacen: Almacen) {
 
     fun ponerEstilo(id: String) = cambiar { copy(estilo = id) }
 
+    fun ponerAnimaciones(si: Boolean) = cambiar { copy(animaciones = si) }
+
+    fun ponerVibracion(si: Boolean) = cambiar { copy(vibracion = si) }
+
     fun ponerSushi(sushi: Sushi) = cambiar { copy(sushi = sushi.name) }
 
     fun ponerAccesorio(accesorio: Accesorio) = cambiar { copy(accesorio = accesorio.name) }
