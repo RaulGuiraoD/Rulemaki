@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -35,14 +36,16 @@ fun App(preferencias: Preferencias, pintarBarras: (Estilo) -> Unit) {
                 .verticalScroll(rememberScrollState()),
             contentAlignment = Alignment.TopCenter,
         ) {
-            PantallaInicio(datos.nombre, preferencias::ponerNombre)
+            var viendoMuestra by remember { mutableStateOf(false) }
+            if (viendoMuestra) PantallaMuestra(elegido, preferencias::ponerEstilo) { viendoMuestra = false }
+            else PantallaInicio(datos.nombre, preferencias::ponerNombre) { viendoMuestra = true }
         }
     }
 }
 
 /** De momento solo recuerda el nombre. Crear mesa y unirse llegarán con la conexión. */
 @Composable
-private fun PantallaInicio(nombre: String, ponerNombre: (String) -> Unit) {
+private fun PantallaInicio(nombre: String, ponerNombre: (String) -> Unit, verMuestra: () -> Unit) {
     // Lo que se está escribiendo puede acabar en espacio; lo guardado, no.
     var escrito by remember { mutableStateOf(nombre) }
     Column(Modifier.widthIn(max = 560.dp).fillMaxWidth().padding(16.dp), Arrangement.spacedBy(16.dp)) {
@@ -65,6 +68,9 @@ private fun PantallaInicio(nombre: String, ponerNombre: (String) -> Unit) {
                     Modifier.fillMaxWidth(), label = { Text("Tu nombre") }, singleLine = true, shape = esquinas,
                 )
                 Text("Estamos preparando la mesa: todavía no se puede jugar.", color = estilo.textoSuave)
+                Button(verMuestra, Modifier.fillMaxWidth().heightIn(min = 56.dp), shape = esquinas) {
+                    Text("Ver los sushis", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                }
             }
         }
     }

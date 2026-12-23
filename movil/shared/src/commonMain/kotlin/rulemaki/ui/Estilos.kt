@@ -2,6 +2,9 @@ package rulemaki.ui
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import rulemaki.ui.dibujos.Anime
+import rulemaki.ui.dibujos.Chibi
+import rulemaki.ui.dibujos.Pixel
 
 private val chibi = Estilo(
     id = "chibi", nombre = "Chibi", claro = true,
@@ -9,10 +12,28 @@ private val chibi = Estilo(
     sobreFondo = Color(0xFF4A2A2A), sobreFondoSuave = Color(0xFF7A4F4C), titulo = Color(0xFFB8323F),
     panel = Color.White, texto = Color(0xFF4A2A2A), textoSuave = Color(0xFF7A5A57), hueco = Color(0xFFFFEFEA),
     principal = Color(0xFFC93F4B), sobrePrincipal = Color.White,
-    radio = 24.dp,
+    radio = 24.dp, dibujo = Chibi,
+)
+
+private val pixel = Estilo(
+    id = "pixel", nombre = "Pixel", claro = true,
+    fondo = Color(0xFFC9D4FF), fondoAbajo = Color(0xFFA3B4F2),
+    sobreFondo = Color(0xFF1B1C3A), sobreFondoSuave = Color(0xFF363A6B), titulo = Color(0xFF4B3FA0),
+    panel = Color(0xFFF7F8FF), texto = Color(0xFF1B1C3A), textoSuave = Color(0xFF4A4E7D), hueco = Color(0xFFDDE4FF),
+    principal = Color(0xFF4B3FA0), sobrePrincipal = Color.White,
+    radio = 0.dp, dibujo = Pixel,
+)
+
+private val anime = Estilo(
+    id = "anime", nombre = "Anime", claro = true,
+    fondo = Color(0xFFFFF3C4), fondoAbajo = Color(0xFFFFC94D),
+    sobreFondo = Color(0xFF17141F), sobreFondoSuave = Color(0xFF4A3D2A), titulo = Color(0xFFC01628),
+    panel = Color.White, texto = Color(0xFF17141F), textoSuave = Color(0xFF55505F), hueco = Color(0xFFFFF0B8),
+    principal = Color(0xFFC01628), sobrePrincipal = Color.White,
+    radio = 6.dp, dibujo = Anime,
 )
 
 /** Los que se pueden elegir, en este orden. */
-val estilos = listOf(chibi)
+val estilos = listOf(chibi, pixel, anime)
 
 fun estiloDe(id: String): Estilo = estilos.find { it.id == id } ?: chibi

@@ -20,6 +20,7 @@ import rulemaki.recursos.Res
 import rulemaki.recursos.outfit_negrita
 import rulemaki.recursos.outfit_normal
 import rulemaki.recursos.outfit_semi
+import rulemaki.ui.dibujos.Dibujo
 
 /**
  * Aspecto completo de la app. Las pantallas nunca usan un color directamente.
@@ -42,6 +43,8 @@ class Estilo(
     val principal: Color,
     val sobrePrincipal: Color,
     val radio: Dp = 16.dp,
+    /** Cómo se dibujan los sushis (ver la carpeta dibujos). */
+    val dibujo: Dibujo,
 )
 
 private val LocalEstilo = staticCompositionLocalOf { estilos.first() }
