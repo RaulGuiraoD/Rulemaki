@@ -32,6 +32,7 @@ Sigue la forma de trabajar de dos apps suyas: [BinGO](https://github.com/RaulGui
 - La seguridad está en `servidor/reglas.json`, no en esconder botones. Si cambia, hay que añadir el caso a `probar_reglas.py` y avisar a Raúl: se publica a mano en la consola de Firebase.
 - Las animaciones solo adornan: nunca bloquean botones ni retrasan el contador, y no se envían al servidor.
 - Todos los dibujos son propios y se hacen con código. Nada de imágenes de Internet ni personajes de series o marcas.
+- **El contador envía el total, nunca "suma una",** y hay un solo envío a la vez. Es lo que evita perder o duplicar piezas: no lo cambies sin pasar `ContadorTest`.
 - **Para añadir un sushi o un accesorio** se apunta en `datos/Aspecto.kt`; el compilador señala lo que falta en cada estilo. Los vectoriales miden 100 x 100; los de pixel art, 24 x 24 letras. La cara y el gorro se colocan con las anclas de cada sushi.
 - No añadas librerías sin necesidad, y comprueba antes que funcionan en Android y en Kotlin/Wasm.
 
@@ -39,7 +40,7 @@ Sigue la forma de trabajar de dos apps suyas: [BinGO](https://github.com/RaulGui
 
 | Ruta | Qué hay |
 |---|---|
-| `movil/shared/.../datos/` | Reglas, lo que recuerda el móvil (`Guardado.kt`) y preferencias |
+| `movil/shared/.../datos/` | La mesa (`Mesa.kt`), las reglas (`Reglas.kt`), la ruleta (`Ruleta.kt`), el contador (`Contador.kt`), los aspectos y lo que recuerda el móvil |
 | `movil/shared/.../ui/` | Pantallas en Compose y estilos (`Estilos.kt`) |
 | `movil/shared/.../ui/dibujos/` | Los sushis: `Vectorial.kt` (parte común), `Chibi.kt`, `Anime.kt` y `Pixel.kt` |
 | `movil/androidApp/` | Arranque en Android |
@@ -74,4 +75,6 @@ Para sacar una versión, sigue `movil/README.md`. El número está solo en `movi
 
 ## Estado
 
-Fase 2 de 10: muestra de 3 sushis en los tres estilos, pendiente de la opinión de Raúl. **No dibujes más hasta tenerla.** `PantallaMuestra.kt` es provisional. No hay mesas ni conexión.
+Fase 3 de 10: reglas del juego con sus pruebas. Todavía no se usan en ninguna pantalla y no hay conexión.
+
+Los tres estilos de la muestra están aprobados por Raúl (23 de diciembre de 2026). Hay 3 sushis de los 14; los otros 11 van en las fases 7, 8 y 9. `PantallaMuestra.kt` es provisional.

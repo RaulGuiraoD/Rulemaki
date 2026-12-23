@@ -50,7 +50,7 @@ En una cena de sushi, cada uno cuenta en su móvil las piezas que come y todos l
 
 **Casos menos evidentes**
 
-- **Salir a mitad de partida** cuenta como haber terminado: la persona sigue en la clasificación con sus piezas. Si desapareciera, salir sería la forma de librarse del reto. En la sala de espera, salir sí libera el sitio.
+- **Salir a mitad de partida** cuenta como haber terminado: la persona sigue en la clasificación con sus piezas. Si desapareciera, salir sería la forma de librarse del reto. A la partida siguiente ya no pasa. En la sala de espera, salir sí libera el sitio.
 - **Quien llega tarde** empieza en 0 y compite como los demás. Si ya había comido, suma sus piezas.
 - **Con la clasificación en pantalla** no se puede entrar: hay que esperar a la siguiente partida.
 - **El anfitrión puede quitar a alguien** de la mesa, por ejemplo si ha entrado dos veces.
@@ -96,6 +96,7 @@ retos/<código>/<partida>/<id>/  r1 … r5
 - Cada contador lo escribe un solo móvil: el de su dueño, o el del anfitrión si es un invitado.
 - El móvil suma al instante, lo guarda y envía el **total**, no «súmame uno». Repetir un envío que quizá ya había llegado no cambia nada.
 - Si se pulsa muy deprisa hay un solo envío a la vez, con el último total. Los demás ven «+3» en lugar de tres avisos.
+- Si un envío viejo llega con retraso y pisa al nuevo, el móvil lo ve en el aviso del servidor y manda otra vez el total. Los avisos nunca cambian el número de tu propia pantalla.
 - Sin conexión se sigue contando. Al volver, se envía el total pendiente.
 - Si el anfitrión da por terminado a alguien que estaba sin cobertura, las piezas pendientes no se pierden: se envían si pulsa «Volver a comer» antes del cierre.
 
@@ -109,7 +110,7 @@ El móvil de quien gira elige con el azar seguro del sistema y guarda el resulta
 
 ### Señal de los móviles
 
-Cada móvil apunta la hora del servidor una vez por minuto mientras la app está a la vista. Sirve para saber si el anfitrión sigue ahí y quién está ausente. Con el móvil bloqueado no hay señal.
+Cada móvil apunta la hora del servidor una vez por minuto mientras la app está a la vista. Sirve para saber si el anfitrión sigue ahí y quién está ausente. Con el móvil bloqueado no hay señal. A los 2 minutos y medio se le da por ausente y el anfitrión puede girar por esa persona. Quien sale de la mesa borra su señal.
 
 ### Compartir
 
