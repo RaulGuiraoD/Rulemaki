@@ -1,0 +1,1 @@
+- Primera versión de prueba: la app se abre y recuerda tu nombre. Todavía no se puede jugar.

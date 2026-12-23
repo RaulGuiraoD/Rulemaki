@@ -22,6 +22,7 @@ Sigue la forma de trabajar de dos apps suyas: [BinGO](https://github.com/RaulGui
 - Trabaja siempre en una rama nueva desde `main` actualizado. Commits pequeños o medianos, en español.
 - Puedes subir la rama y abrir el pull request. **Nunca fusiones con `main` ni hagas push a `main`:** lo acepta Raúl.
 - El autor de los commits es siempre `Raúl Guirao Díaz <raulguiraodiaz@gmail.com>`. Compruébalo con `git config user.name` y `git config user.email`. No añadas a Claude como autor ni como coautor.
+- Al fusionar, GitHub Actions (`.github/workflows/movil.yml`) publica la web en `gh-pages` y, si `versionName` es nueva y está la firma, el APK en Releases.
 - La firma (`firma.properties`, `*.jks`) no se sube nunca, ni se pide ni se pega en el chat. En GitHub va en los secretos `FIRMA_BASE64` y `FIRMA_CLAVE`.
 
 ## Reglas del código
@@ -33,6 +34,40 @@ Sigue la forma de trabajar de dos apps suyas: [BinGO](https://github.com/RaulGui
 - Todos los dibujos son propios y se hacen con código. Nada de imágenes de Internet ni personajes de series o marcas.
 - No añadas librerías sin necesidad, y comprueba antes que funcionan en Android y en Kotlin/Wasm.
 
+## Estructura
+
+| Ruta | Qué hay |
+|---|---|
+| `movil/shared/.../datos/` | Reglas, lo que recuerda el móvil (`Guardado.kt`) y preferencias |
+| `movil/shared/.../ui/` | Pantallas en Compose y estilos (`Estilos.kt`) |
+| `movil/androidApp/` | Arranque en Android |
+| `movil/webApp/` | Arranque web, `index.html`, `arranque.js` (lo que se pide al navegador) y `sw.js` (guarda la app en el móvil) |
+| `docs/` | Diseño y decisiones |
+
+## Comandos
+
+Desde `movil/`. En Windows, `.\gradlew.bat` en lugar de `./gradlew`.
+
+```
+./gradlew :shared:testAndroidHostTest                  # pruebas: pásalas siempre antes de un commit
+./gradlew :androidApp:assembleDebug                    # APK de prueba ("Rulemaki prueba", se instala aparte)
+./gradlew :webApp:wasmJsBrowserDevelopmentRun          # web en el navegador
+./gradlew :webApp:wasmJsBrowserDistribution            # web de producción (la que se publica)
+```
+
+La compilación web tarda varios minutos y pide bastante memoria. Hace falta `movil/local.properties` con la ruta del SDK de Android (`sdk.dir=…`); no se sube.
+
+Para sacar una versión, sigue `movil/README.md`. El número está solo en `movil/androidApp/build.gradle.kts`.
+
+## Cuidado con
+
+- **Pantalla en blanco en iPhone (iOS 27.2).** `webApp/build.gradle.kts` reescribe las llamadas de Skiko para esquivar un fallo de Safari (WebKit 329421, Compose CMP-10986). Si al actualizar Compose la compilación falla con "Skiko ha cambiado", no quites la comprobación: adapta la expresión.
+- **Selección de texto en la web.** `arranque.js` corrige `setBaseAndExtent` porque Compose podía congelar la app al escribir sobre texto seleccionado. No lo quites.
+- **La web no permite código dentro del HTML** (CSP de `index.html`). Todo el JavaScript va en archivos aparte.
+- **`sw.js`** calcula su versión con el contenido. `instalar.html`, `guia.html` y `guia/` quedan fuera a propósito para que cambiarlas no avise de una versión nueva.
+- **El dominio se comparte** con BinGO y MarketList: las claves de `localStorage` y las cachés llevan `rulemaki` delante.
+- **`gh-pages`** es la web publicada. No se toca a mano ni se borra.
+
 ## Estado
 
-Fase 0 de 10: diseño aprobado, sin código todavía.
+Fase 1 de 10: proyecto base. La app se abre, enseña la pantalla de inicio y recuerda el nombre. No hay mesas ni conexión.

@@ -13,6 +13,15 @@
 
 Está hecha con Kotlin y Compose Multiplatform, con un solo código, y las mesas van por Firebase.
 
+## Estructura
+
+| Carpeta | Contenido |
+|---|---|
+| [`movil/`](movil) | La app. Cómo compilarla y publicarla, en su [README](movil/README.md) |
+| [`docs/`](docs) | [Diseño](docs/diseno.md) |
+
 ## Autor
 
 Raúl Guirao Díaz, [@RaulGuiraoD](https://github.com/RaulGuiraoD)
+
+Letra [Outfit](https://github.com/Outfitio/Outfit-Fonts) (SIL OFL 1.1).
