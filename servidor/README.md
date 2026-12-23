@@ -25,7 +25,7 @@ Hay que hacerlo la primera vez y siempre que cambie `reglas.json`. GitHub no lo 
 - Cada móvil tiene una identidad anónima. No se guarda ningún correo ni contraseña.
 - Hace falta el código para ver una mesa. Nadie puede ver la lista de mesas.
 - Cada uno solo cambia su nombre, su aspecto, sus piezas, sus retos y sus gestos.
-- El anfitrión, además, lleva a los invitados, quita jugadores, da a alguien por terminado y empieza la partida. No puede cambiar las piezas de quien tiene móvil.
+- El anfitrión, además, lleva a los invitados, quita jugadores, da a alguien por terminado, elige qué retos de la app pueden salir y empieza la partida. No puede cambiar las piezas de quien tiene móvil.
 - Los retos de los demás no se pueden leer hasta que se abre la ruleta.
 - El recuento solo se cierra si todos terminaron hace 10 segundos, y cada perdedor gira una vez.
 - No caben más de 12: hay 12 sitios numerados y cada persona ocupa uno.
