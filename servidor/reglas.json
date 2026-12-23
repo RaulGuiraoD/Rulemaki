@@ -1,0 +1,159 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "mesas": {
+      "$codigo": {
+        ".read": "auth != null && $codigo.matches(/^[A-Z2-9]{6}$/) && (!data.exists() || data.child('info/creadaEn').val() > now - 86400000)",
+        ".write": "auth != null && $codigo.matches(/^[A-Z2-9]{6}$/) && ((newData.exists() && newData.child('info/anfitrion').val() === auth.uid && newData.child('info/estado').val() === 'espera' && (!data.exists() || data.child('info/creadaEn').val() < now - 86400000)) || (!newData.exists() && (data.child('info/anfitrion').val() === auth.uid || data.child('info/creadaEn').val() < now - 86400000)))",
+        ".validate": "newData.hasChildren(['info', 'asientos', 'jugadores', 'visto'])",
+        "info": {
+          ".validate": "newData.hasChildren(['version', 'anfitrion', 'creadaEn', 'partida', 'estado'])",
+          "version": {
+            ".validate": "newData.val() === 1"
+          },
+          "creadaEn": {
+            ".validate": "newData.val() === now"
+          },
+          "anfitrion": {
+            ".write": "auth != null && data.exists() && newData.exists() && data.parent().parent().child('jugadores').child(auth.uid).exists() && (data.val() === auth.uid || (newData.val() === auth.uid && (!data.parent().parent().child('visto').child(data.val()).exists() || data.parent().parent().child('visto').child(data.val()).val() <= now - 300000)))",
+            ".validate": "newData.isString() && !newData.val().beginsWith('mano-') && newData.parent().parent().child('jugadores').child(newData.val()).exists()"
+          },
+          "partida": {
+            ".write": "auth != null && data.parent().parent().child('info/anfitrion').val() === auth.uid && newData.val() === data.val() + 1 && newData.parent().child('estado').val() === 'espera' && (data.parent().parent().child('info/estado').val() === 'clasificacion' || data.parent().parent().child('info/estado').val() === 'ruleta') && !newData.parent().child('minimo').exists() && !newData.parent().parent().child('marcador').exists() && !newData.parent().parent().child('ruleta').exists()",
+            ".validate": "newData.isNumber() && (newData.val() === 1 || newData.val() === data.val() + 1)"
+          },
+          "estado": {
+            ".write": "auth != null && data.parent().parent().child('jugadores').child(auth.uid).exists() && ((data.val() === 'espera' && newData.val() === 'jugando' && data.parent().parent().child('info/anfitrion').val() === auth.uid) || (data.val() === 'jugando' && newData.val() === 'clasificacion' && newData.parent().child('minimo').exists() && ((!data.parent().parent().child('asientos/s0').exists() || (data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s0').val()).child('terminado').isNumber() && data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s0').val()).child('terminado').val() <= now - 10000)) && (!data.parent().parent().child('asientos/s1').exists() || (data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s1').val()).child('terminado').isNumber() && data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s1').val()).child('terminado').val() <= now - 10000)) && (!data.parent().parent().child('asientos/s2').exists() || (data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s2').val()).child('terminado').isNumber() && data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s2').val()).child('terminado').val() <= now - 10000)) && (!data.parent().parent().child('asientos/s3').exists() || (data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s3').val()).child('terminado').isNumber() && data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s3').val()).child('terminado').val() <= now - 10000)) && (!data.parent().parent().child('asientos/s4').exists() || (data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s4').val()).child('terminado').isNumber() && data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s4').val()).child('terminado').val() <= now - 10000)) && (!data.parent().parent().child('asientos/s5').exists() || (data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s5').val()).child('terminado').isNumber() && data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s5').val()).child('terminado').val() <= now - 10000)) && (!data.parent().parent().child('asientos/s6').exists() || (data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s6').val()).child('terminado').isNumber() && data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s6').val()).child('terminado').val() <= now - 10000)) && (!data.parent().parent().child('asientos/s7').exists() || (data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s7').val()).child('terminado').isNumber() && data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s7').val()).child('terminado').val() <= now - 10000)) && (!data.parent().parent().child('asientos/s8').exists() || (data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s8').val()).child('terminado').isNumber() && data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s8').val()).child('terminado').val() <= now - 10000)) && (!data.parent().parent().child('asientos/s9').exists() || (data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s9').val()).child('terminado').isNumber() && data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s9').val()).child('terminado').val() <= now - 10000)) && (!data.parent().parent().child('asientos/s10').exists() || (data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s10').val()).child('terminado').isNumber() && data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s10').val()).child('terminado').val() <= now - 10000)) && (!data.parent().parent().child('asientos/s11').exists() || (data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s11').val()).child('terminado').isNumber() && data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s11').val()).child('terminado').val() <= now - 10000)))) || (data.val() === 'clasificacion' && newData.val() === 'ruleta') || (newData.val() === 'espera' && data.parent().parent().child('info/anfitrion').val() === auth.uid && newData.parent().parent().child('info/partida').val() === data.parent().parent().child('info/partida').val() + 1))",
+            ".validate": "newData.val() === 'espera' || newData.val() === 'jugando' || newData.val() === 'clasificacion' || newData.val() === 'ruleta'"
+          },
+          "minimo": {
+            ".write": "auth != null && data.parent().parent().child('jugadores').child(auth.uid).exists() && ((newData.exists() && (data.parent().parent().child('info/estado').val() === 'jugando') && newData.parent().child('estado').val() === 'clasificacion') || (!newData.exists() && newData.parent().parent().child('info/partida').val() === data.parent().parent().child('info/partida').val() + 1))",
+            ".validate": "newData.isNumber() && ((!data.parent().parent().child('asientos/s0').exists() || data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s0').val()).child('piezas').val() >= newData.val()) && (!data.parent().parent().child('asientos/s1').exists() || data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s1').val()).child('piezas').val() >= newData.val()) && (!data.parent().parent().child('asientos/s2').exists() || data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s2').val()).child('piezas').val() >= newData.val()) && (!data.parent().parent().child('asientos/s3').exists() || data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s3').val()).child('piezas').val() >= newData.val()) && (!data.parent().parent().child('asientos/s4').exists() || data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s4').val()).child('piezas').val() >= newData.val()) && (!data.parent().parent().child('asientos/s5').exists() || data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s5').val()).child('piezas').val() >= newData.val()) && (!data.parent().parent().child('asientos/s6').exists() || data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s6').val()).child('piezas').val() >= newData.val()) && (!data.parent().parent().child('asientos/s7').exists() || data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s7').val()).child('piezas').val() >= newData.val()) && (!data.parent().parent().child('asientos/s8').exists() || data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s8').val()).child('piezas').val() >= newData.val()) && (!data.parent().parent().child('asientos/s9').exists() || data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s9').val()).child('piezas').val() >= newData.val()) && (!data.parent().parent().child('asientos/s10').exists() || data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s10').val()).child('piezas').val() >= newData.val()) && (!data.parent().parent().child('asientos/s11').exists() || data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s11').val()).child('piezas').val() >= newData.val())) && ((data.parent().parent().child('asientos/s0').exists() && data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s0').val()).child('piezas').val() === newData.val()) || (data.parent().parent().child('asientos/s1').exists() && data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s1').val()).child('piezas').val() === newData.val()) || (data.parent().parent().child('asientos/s2').exists() && data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s2').val()).child('piezas').val() === newData.val()) || (data.parent().parent().child('asientos/s3').exists() && data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s3').val()).child('piezas').val() === newData.val()) || (data.parent().parent().child('asientos/s4').exists() && data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s4').val()).child('piezas').val() === newData.val()) || (data.parent().parent().child('asientos/s5').exists() && data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s5').val()).child('piezas').val() === newData.val()) || (data.parent().parent().child('asientos/s6').exists() && data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s6').val()).child('piezas').val() === newData.val()) || (data.parent().parent().child('asientos/s7').exists() && data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s7').val()).child('piezas').val() === newData.val()) || (data.parent().parent().child('asientos/s8').exists() && data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s8').val()).child('piezas').val() === newData.val()) || (data.parent().parent().child('asientos/s9').exists() && data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s9').val()).child('piezas').val() === newData.val()) || (data.parent().parent().child('asientos/s10').exists() && data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s10').val()).child('piezas').val() === newData.val()) || (data.parent().parent().child('asientos/s11').exists() && data.parent().parent().child('marcador').child(data.parent().parent().child('asientos/s11').val()).child('piezas').val() === newData.val()))"
+          },
+          "$otro": {
+            ".validate": false
+          }
+        },
+        "asientos": {
+          "$asiento": {
+            ".write": "auth != null && ((!data.exists() && newData.exists() && (data.parent().parent().child('info/estado').val() === 'espera' || data.parent().parent().child('info/estado').val() === 'jugando') && (newData.val() === auth.uid || (newData.val().beginsWith('mano-') && data.parent().parent().child('info/anfitrion').val() === auth.uid))) || (data.exists() && !newData.exists() && !newData.parent().parent().child('jugadores').child(data.val()).exists() && (data.val() === auth.uid || data.parent().parent().child('info/anfitrion').val() === auth.uid)))",
+            ".validate": "$asiento.matches(/^s([0-9]|1[01])$/) && newData.isString() && newData.parent().parent().child('jugadores').child(newData.val()).child('asiento').val() === $asiento"
+          }
+        },
+        "jugadores": {
+          "$id": {
+            ".write": "auth != null && data.parent().parent().child('info').exists() && ((newData.hasChildren(['nombre', 'sushi', 'accesorio', 'asiento', 'entrada']) && (auth.uid === $id || ($id.beginsWith('mano-') && data.parent().parent().child('info/anfitrion').val() === auth.uid)) && (data.exists() || (data.parent().parent().child('info/estado').val() === 'espera' || data.parent().parent().child('info/estado').val() === 'jugando'))) || (!newData.exists() && newData.parent().parent().child('info/anfitrion').val() !== $id && newData.parent().parent().child('asientos').child(data.child('asiento').val()).val() !== $id && ((auth.uid === $id && (data.parent().parent().child('info/estado').val() === 'espera')) || (data.parent().parent().child('info/anfitrion').val() === auth.uid && ((data.parent().parent().child('info/estado').val() === 'espera' || data.parent().parent().child('info/estado').val() === 'jugando') || newData.parent().parent().child('info/partida').val() === data.parent().parent().child('info/partida').val() + 1)))))",
+            ".validate": "newData.hasChildren(['nombre', 'sushi', 'accesorio', 'asiento', 'entrada']) && $id.length <= 128 && newData.child('aMano').exists() === $id.beginsWith('mano-') && newData.parent().parent().child('asientos').child(newData.child('asiento').val()).val() === $id",
+            "nombre": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 14"
+            },
+            "sushi": {
+              ".validate": "newData.isString() && newData.val().matches(/^[A-Z_]{3,20}$/)"
+            },
+            "accesorio": {
+              ".validate": "newData.isString() && newData.val().matches(/^[A-Z_]{3,20}$/)"
+            },
+            "asiento": {
+              ".validate": "newData.isString() && newData.val().matches(/^s([0-9]|1[01])$/) && (!data.exists() || newData.val() === data.val())"
+            },
+            "entrada": {
+              ".validate": "newData.val() === now || newData.val() === data.val()"
+            },
+            "aMano": {
+              ".validate": "newData.val() === true"
+            },
+            "$otro": {
+              ".validate": false
+            }
+          }
+        },
+        "visto": {
+          "$id": {
+            ".write": "auth != null && ((auth.uid === $id && newData.parent().parent().child('jugadores').child($id).exists()) || (!newData.exists() && !newData.parent().parent().child('jugadores').child($id).exists() && (auth.uid === $id || data.parent().parent().child('info/anfitrion').val() === auth.uid)))",
+            ".validate": "newData.val() === now"
+          }
+        },
+        "marcador": {
+          ".write": "auth != null && data.parent().child('info/anfitrion').val() === auth.uid && !newData.exists() && newData.parent().child('info/partida').val() === data.parent().child('info/partida').val() + 1",
+          "$id": {
+            ".write": "auth != null && (!newData.exists() && !newData.parent().parent().child('jugadores').child($id).exists() && (auth.uid === $id || data.parent().parent().child('info/anfitrion').val() === auth.uid))",
+            "piezas": {
+              ".write": "auth != null && newData.exists() && (data.parent().parent().parent().child('info/estado').val() === 'jugando') && data.parent().parent().parent().child('jugadores').child($id).exists() && (((auth.uid === $id || ($id.beginsWith('mano-') && data.parent().parent().parent().child('info/anfitrion').val() === auth.uid)) && (!data.parent().child('terminado').exists() || !newData.parent().child('terminado').exists())) || (data.parent().parent().parent().child('info/anfitrion').val() === auth.uid && !data.exists() && newData.val() === 0))",
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999 && newData.val() % 1 === 0"
+            },
+            "listo": {
+              ".write": "auth != null && auth.uid === $id && newData.exists() && (data.parent().parent().parent().child('info/estado').val() === 'jugando') && data.parent().parent().parent().child('jugadores').child($id).exists()",
+              ".validate": "newData.val() === true"
+            },
+            "terminado": {
+              ".write": "auth != null && (data.parent().parent().parent().child('info/estado').val() === 'jugando') && data.parent().parent().parent().child('jugadores').child($id).exists() && newData.parent().child('piezas').exists() && data.exists() !== newData.exists() && ((auth.uid === $id || ($id.beginsWith('mano-') && data.parent().parent().parent().child('info/anfitrion').val() === auth.uid)) || (data.parent().parent().parent().child('info/anfitrion').val() === auth.uid && newData.exists()))",
+              ".validate": "newData.val() === now"
+            },
+            "$otro": {
+              ".validate": false
+            }
+          }
+        },
+        "gestos": {
+          ".write": "auth != null && data.parent().child('info/anfitrion').val() === auth.uid && !newData.exists() && newData.parent().child('info/partida').val() === data.parent().child('info/partida').val() + 1",
+          "$id": {
+            ".write": "auth != null && ((auth.uid === $id && newData.hasChildren(['tipo', 'momento']) && data.parent().parent().child('jugadores').child($id).exists() && (!data.exists() || data.child('momento').val() <= now - 2000)) || (!newData.exists() && !newData.parent().parent().child('jugadores').child($id).exists() && (auth.uid === $id || data.parent().parent().child('info/anfitrion').val() === auth.uid)))",
+            ".validate": "newData.hasChildren(['tipo', 'momento'])",
+            "tipo": {
+              ".validate": "newData.isString() && newData.val().matches(/^[A-Z_]{3,20}$/)"
+            },
+            "momento": {
+              ".validate": "newData.val() === now"
+            },
+            "$otro": {
+              ".validate": false
+            }
+          }
+        },
+        "ruleta": {
+          ".write": "auth != null && data.parent().child('info/anfitrion').val() === auth.uid && !newData.exists() && newData.parent().child('info/partida').val() === data.parent().child('info/partida').val() + 1",
+          "$id": {
+            ".write": "auth != null && !data.exists() && newData.exists() && (data.parent().parent().child('info/estado').val() === 'ruleta') && data.parent().parent().child('marcador').child($id).child('piezas').val() === data.parent().parent().child('info/minimo').val() && (auth.uid === $id || (data.parent().parent().child('info/anfitrion').val() === auth.uid && ($id.beginsWith('mano-') || !data.parent().parent().child('visto').child($id).exists() || data.parent().parent().child('visto').child($id).val() <= now - 150000)))",
+            ".validate": "newData.hasChildren(['autor', 'reto', 'texto', 'momento'])",
+            "autor": {
+              ".validate": "newData.isString() && newData.val().length <= 128"
+            },
+            "reto": {
+              ".validate": "newData.isString() && newData.val().matches(/^[rs][1-9][0-9]?$/)"
+            },
+            "texto": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100 && (newData.parent().child('autor').val() === 'sugerencias' || newData.val() === root.child('retos').child($codigo).child(newData.parent().child('autor').val()).child(newData.parent().child('reto').val()).val())"
+            },
+            "momento": {
+              ".validate": "newData.val() === now"
+            },
+            "$otro": {
+              ".validate": false
+            }
+          }
+        },
+        "$otro": {
+          ".validate": false
+        }
+      }
+    },
+    "retos": {
+      "$codigo": {
+        ".read": "auth != null && root.child('mesas').child($codigo).child('info/estado').val() === 'ruleta' && root.child('mesas').child($codigo).child('info/creadaEn').val() > now - 86400000 && root.child('mesas').child($codigo).child('jugadores').child(auth.uid).exists()",
+        ".write": "auth != null && !newData.exists() && (!root.child('mesas').child($codigo).exists() || root.child('mesas').child($codigo).child('info/creadaEn').val() < now - 86400000 || root.child('mesas').child($codigo).child('info/anfitrion').val() === auth.uid)",
+        "$id": {
+          ".read": "auth != null && auth.uid === $id",
+          ".write": "auth != null && auth.uid === $id && root.child('mesas').child($codigo).child('info/estado').val() === 'jugando' && root.child('mesas').child($codigo).child('jugadores').child($id).exists()",
+          ".validate": "newData.hasChildren(['partida', 'r1']) && newData.child('partida').val() === root.child('mesas').child($codigo).child('info/partida').val()",
+          "partida": {
+            ".validate": "newData.isNumber()"
+          },
+          "$reto": {
+            ".validate": "$reto.matches(/^r[1-5]$/) && newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
+          }
+        }
+      }
+    }
+  }
+}
