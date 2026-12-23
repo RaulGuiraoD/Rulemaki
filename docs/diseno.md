@@ -33,7 +33,7 @@ En una cena de sushi, cada uno cuenta en su móvil las piezas que come y todos l
 1. **Inicio.** Nombre, sushi, accesorio y estilo. Se recuerdan en el móvil. Después, crear mesa o unirse con un código de 6 caracteres.
 2. **Sala de espera.** Código grande, botón de compartir y jugadores sentados. De 2 a 12 personas. El anfitrión puede añadir invitados sin móvil.
 3. **Retos.** Al empezar, cada uno escribe de 0 a 5 retos o elige sugerencias. Nadie espera a nadie: al pulsar «Listo» se pasa a la mesa.
-4. **Mesa.** Botones grandes de +1 y −1. Todos ven en directo lo que suma y resta cada uno.
+4. **Mesa.** Redonda, con los sushis sentados alrededor y botones grandes de +1 y –1. Todos ven en directo lo que suma y resta cada uno.
 5. **He terminado.** Esa persona deja de comer y los demás siguen. Puede volver mientras no se cierre el recuento.
 6. **Cierre.** Cuando todos han terminado hay una cuenta atrás de 10 segundos. Si alguien vuelve a comer, se cancela.
 7. **Clasificación.** Podio y lista completa.
@@ -54,7 +54,8 @@ En una cena de sushi, cada uno cuenta en su móvil las piezas que come y todos l
 - **Quien llega tarde** empieza en 0 y compite como los demás. Si ya había comido, suma sus piezas.
 - **Con la clasificación en pantalla** no se puede entrar: hay que esperar a la siguiente partida.
 - **El anfitrión toca a alguien** en la mesa para darlo por terminado, quitarlo (por ejemplo, si ha entrado dos veces) o pasarle el mando. Quitar pide confirmación, porque se pierden sus piezas y sus retos.
-- **Invitados sin móvil:** el anfitrión cuenta por ellos con unos botones propios, debajo de la mesa y con su nombre. También gira su ruleta. No escriben retos.
+- **La mesa redonda** se ve en cada móvil desde el sitio de su dueño, que siempre está abajo. Los sushis son tan grandes como quepan sin taparse. En el centro, lo que lleváis entre todos y la cuenta atrás. Contar es lo principal: los botones no se mueven.
+- **Invitados sin móvil:** el anfitrión cuenta por ellos con una fila de botones por persona, encima de los suyos. También gira su ruleta. No escriben retos.
 - **El mando:** si el anfitrión sale, pasa a la persona con móvil que haya dado señal más recientemente. Si lleva 5 minutos sin señal, a los demás les sale un aviso para cogerlo. No vuelve solo al anterior, pero se puede pasar a otra persona.
 - **Si se va la última persona con móvil,** la mesa se borra.
 - **Retos en un empate:** no se repite el mismo mientras queden otros. No se enseña quién escribió cada uno.
