@@ -1,7 +1,4 @@
-- La mesa es redonda y os sentáis alrededor.
-- Las piezas vuelan hasta quien las come, y los platos se van apilando: uno cada cinco piezas.
-- Toca tu sushi para hacer un gesto: «¿Ya está?», «¡Voy a por ti!», reír, sudar o aplaudir.
-- El móvil vibra un poco al contar (solo en Android).
-- En «Estilo» puedes quitar las animaciones y la vibración.
-- Gasta menos batería.
-- En la web vuelve a verse el signo del botón «–1».
+- **Actualizar desde la app.** Cuando haya una versión nueva saldrá un aviso en Inicio con el botón «Actualizar». Esta es la última que hay que descargar a mano.
+- Cada estilo tiene su propia letra.
+- El anfitrión elige qué retos de la app pueden salir, o los quita todos. Los que se dejan entran en la ruleta junto a los vuestros.
+- En la web ya se ven los emojis.

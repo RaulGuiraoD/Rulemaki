@@ -31,8 +31,8 @@ En una cena de sushi, cada uno cuenta en su móvil las piezas que come y todos l
 ## Cómo se juega
 
 1. **Inicio.** Nombre, sushi, accesorio y estilo. Se recuerdan en el móvil. Después, crear mesa o unirse con un código de 6 caracteres.
-2. **Sala de espera.** Código grande, botón de compartir y jugadores sentados. De 2 a 12 personas. El anfitrión puede añadir invitados sin móvil.
-3. **Retos.** Al empezar, cada uno escribe de 0 a 5 retos o elige sugerencias. Nadie espera a nadie: al pulsar «Listo» se pasa a la mesa.
+2. **Sala de espera.** Código grande, botón de compartir y jugadores sentados. De 2 a 12 personas. El anfitrión puede añadir invitados sin móvil y elegir qué retos de la app pueden salir.
+3. **Retos.** Al empezar, cada uno escribe de 0 a 5 retos. Nadie espera a nadie: al pulsar «Listo» se pasa a la mesa.
 4. **Mesa.** Redonda, con los sushis sentados alrededor y botones grandes de +1 y –1. Todos ven en directo lo que suma y resta cada uno.
 5. **He terminado.** Esa persona deja de comer y los demás siguen. Puede volver mientras no se cierre el recuento.
 6. **Cierre.** Cuando todos han terminado hay una cuenta atrás de 10 segundos. Si alguien vuelve a comer, se cancela.
@@ -45,7 +45,7 @@ En una cena de sushi, cada uno cuenta en su móvil las piezas que come y todos l
 - El contador va de 0 a 999.
 - Pierden todos los que tengan el número más bajo, aunque sea 0 y aunque estén todos empatados.
 - Los nombres tienen hasta 14 letras y no se repiten en la mesa. Los retos, hasta 100.
-- Si nadie escribe retos, se usan las sugerencias de la app.
+- En la ruleta entran los retos escritos y los de la app que haya dejado el anfitrión. Al principio están los 24, y su móvil recuerda los que quitó. Si no queda ninguno, no hay ruleta y decide la mesa.
 - Una mesa caduca a las 24 horas.
 
 **Casos menos evidentes**
@@ -76,7 +76,7 @@ De BinGO se reutilizan el transporte (REST y avisos en directo), la identidad an
 
 ```
 mesas/<código>/
-  info/       version, anfitrion, creadaEn, partida, estado, minimo
+  info/       version, anfitrion, creadaEn, partida, estado, minimo, quitados
   asientos/   <s0 a s11>: id de quien se sienta
   jugadores/  <id>: nombre, sushi, accesorio, asiento, entrada, aMano
   visto/      <id>: última señal de ese móvil
@@ -85,6 +85,8 @@ mesas/<código>/
   ruleta/     <id>: autor, reto, texto, momento
 retos/<código>/<id>/  partida, r1 … r5
 ```
+
+`quitados` son los retos de la app que no salen (`s1,s7`). Se reconocen por su puesto en la lista de `Ruleta.kt`, así que los nuevos se añaden al final.
 
 `estado` pasa por `espera`, `jugando`, `clasificacion` y `ruleta`.
 
@@ -113,6 +115,13 @@ El móvil de quien gira elige con el azar seguro del sistema y guarda el resulta
 
 Cada móvil apunta la hora del servidor una vez por minuto mientras la app está a la vista. Sirve para saber si el anfitrión sigue ahí y quién está ausente. Con el móvil bloqueado no hay señal. A los 2 minutos y medio se le da por ausente y el anfitrión puede girar por esa persona. Quien sale de la mesa borra su señal.
 
+### Versiones nuevas
+
+El aviso sale solo en Inicio, para no molestar en una partida.
+
+- **Android** pregunta a GitHub cuál es la última versión al abrir la app, como mucho cada 10 minutos. El botón descarga el APK, comprueba que es Rulemaki y la versión anunciada, y abre el instalador. Android siempre pide confirmar y solo acepta la misma firma.
+- **La web** se descarga sola la versión nueva y espera. El botón la activa y recarga; si no se pulsa, se usa al cerrar y volver a abrir.
+
 ### Compartir
 
 Se envía un enlace con el código detrás de `#`, que rellena la casilla al abrirlo, y el código escrito. Lo que va detrás de `#` no llega al servidor de la web. El enlace abre siempre la web, también en un Android con la app instalada: en ese caso se escribe el código en la app.
@@ -130,6 +139,8 @@ Todo se dibuja con código, sin imágenes de Internet ni personajes ajenos.
 Sushis: nigiri de salmón, nigiri de atún, gamba, tamago, anguila, pulpo, maki de pepino, california roll, uramaki de salmón, temaki, gunkan de ikura, onigiri, inari y dragon roll.
 
 Accesorios: ninguno, gorro de chef, cinta japonesa, gafas, gafas de sol, corona, pajarita, flor y bigote.
+
+**Letras:** Mochiy Pop One en chibi, Jersey 10 en pixel, y Dela Gothic One con RocknRoll One en anime. Cada estilo ajusta su tamaño para que se lean igual. Van dentro de la app, recortadas al alfabeto latino.
 
 El estilo y el mantel se quedan en cada móvil. El sushi y el accesorio se comparten.
 
@@ -152,7 +163,7 @@ El estilo y el mantel se quedan en cada móvil. El sushi y el accesorio se compa
 - **El mando** solo cambia si lo cede el anfitrión o si lleva 5 minutos sin señal.
 - **Los retos ajenos** no se pueden leer hasta que el estado es `ruleta`.
 - **Caducidad:** a las 24 horas la mesa deja de poder leerse. El móvil que la recuerde la borra al abrirse.
-- **La web** solo puede ejecutar su propio código y hablar con Firebase.
+- **La web** solo puede ejecutar su propio código y hablar con Firebase. La excepción son los emojis: si aparece alguno, el navegador pide su dibujo a Google, que ve la conexión pero no los nombres ni los retos. Lo aprobó Raúl.
 - **Android:** sin copias de seguridad de la identidad y solo conexiones cifradas.
 
 Todo esto lo comprueba `servidor/probar_reglas.py` contra el Firebase de verdad, también intentando hacer trampas.
@@ -185,10 +196,9 @@ Cada una es una rama y un pull request.
 4. Conexión con Firebase y reglas de seguridad.
 5. Partida completa, con los sushis de la muestra, y firma del APK.
 6. Mesa viva: vuelo de piezas, platos, gestos y vibración.
-7. Chibi completo.
-8. Pixel art completo.
-9. Anime completo.
-10. Instalación, guía, documentación y versión 1.0.
+7. Actualizar desde la app, una letra por estilo, retos de la app a elegir y emojis en la web (0.3.0).
+8. Los 14 sushis y los 8 accesorios en los tres estilos, elegidos en un carrusel, y los manteles (0.4.0).
+9. Página de instalación y guía de uso enlazadas entre sí, README con los enlaces y versión 1.0.
 
 ## Ideas para más adelante
 
@@ -196,4 +206,3 @@ Cada una es una rama y un pull request.
 - Imagen para compartir el resultado.
 - Historial entre cenas, con corona para el campeón.
 - Modo por equipos.
-- Actualizar desde la app en Android, como MarketList.

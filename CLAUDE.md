@@ -44,7 +44,7 @@ Sigue la forma de trabajar de dos apps suyas: [BinGO](https://github.com/RaulGui
 | `movil/shared/.../red/` | La conexión: `Partida.kt` une las pantallas con Firebase; `Configuracion.kt` tiene la dirección y la clave pública |
 | `movil/shared/.../ui/` | Pantallas en Compose y estilos (`Estilos.kt`). `App.kt` elige la pantalla según el estado de la mesa. `Sitios.kt` reparte a la gente y los platos alrededor de la mesa redonda. `MesaViva.kt` tiene las animaciones de la mesa y los gestos |
 | `movil/shared/.../ui/dibujos/` | Los sushis: `Vectorial.kt` (parte común), `Chibi.kt`, `Anime.kt` y `Pixel.kt` |
-| `movil/androidApp/` | Arranque en Android |
+| `movil/androidApp/` | Arranque en Android y `Actualizador.kt`, que descarga e instala la versión nueva |
 | `movil/webApp/` | Arranque web, `index.html`, `arranque.js` (lo que se pide al navegador) y `sw.js` (guarda la app en el móvil) |
 | `servidor/` | `reglas.json` (seguridad de Firebase) y `probar_reglas.py` |
 | `docs/` | Diseño y decisiones |
@@ -74,7 +74,11 @@ Para sacar una versión, sigue `movil/README.md`. El número está solo en `movi
 - **`sw.js`** calcula su versión con el contenido. `instalar.html`, `guia.html` y `guia/` quedan fuera a propósito para que cambiarlas no avise de una versión nueva.
 - **El dominio se comparte** con BinGO y MarketList: las claves de `localStorage` y las cachés llevan `rulemaki` delante.
 - **Cada función de `Partida.kt` que escribe tiene su regla en `reglas.json`.** El Firebase de las pruebas no aplica las reglas: si cambias qué se envía, cambia también `probar_reglas.py`.
-- **Letras que faltan en la web.** Outfit no tiene todos los signos (por ejemplo, el menos «−»; se usa «–»). Compose intenta bajar los que faltan de Google y la CSP lo impide, así que no se ven. Antes de usar un signo raro, míralo en la web.
+- **Letras que faltan en la web.** Las de la app solo traen el alfabeto latino. Lo que falta, como los emojis, Compose lo baja de Google (`fonts.gstatic.com`, permitido en la CSP) y tarda un momento. No uses signos raros en los textos de la app: así, sin emojis, no se pide nada a Google.
+- **Una letra nueva** se recorta al alfabeto latino. La de `letraFuerte` tiene que declarar peso 700 en el archivo o la web la engorda por su cuenta, y su licencia va en `docs/licencias/`.
+- **Las ventanas** se hacen con `Ventana` (`Componentes.kt`), no con `AlertDialog`: si no, pierden el tamaño de letra del estilo.
+- **Los retos de la app** (`Ruleta.kt`) se reconocen por su puesto: los nuevos, al final, y ninguno se borra ni cambia de orden.
+- **El APK publicado se llama `Rulemaki.apk`** y la etiqueta de la versión es `v` y el número: el botón «Actualizar» los busca así.
 - **Nada de menús ni ventanas sobre la mesa al jugar.** Abiertos o mientras se desvanecen se tragan las pulsaciones de +1. Los gestos van en un panel dentro de la mesa por eso.
 - **Nada de `Path` al arrancar.** Las pruebas se ejecutan sin móvil y ahí no existe: créalos al dibujar o con `by lazy`.
 - **Si GitHub falla con "Plugin … was not found",** suele ser un corte al descargar: vuelve a lanzar la ejecución antes de tocar nada.
@@ -83,6 +87,6 @@ Para sacar una versión, sigue `movil/README.md`. El número está solo en `movi
 
 ## Estado
 
-Fase 6 de 10 terminada (0.2.0): partida completa, mesa redonda y mesa viva. Lo siguiente es la fase 7: el estilo chibi completo.
+Fase 7 de 9 terminada (0.3.0): partida completa, mesa viva, actualización desde la app, una letra por estilo y retos de la app a elegir. Lo siguiente es la fase 8: los 14 sushis y los 8 accesorios en los tres estilos, en un carrusel, y los manteles.
 
-Los tres estilos de la muestra están aprobados por Raúl (23 de diciembre de 2026). Hay 3 sushis de los 14; los otros 11 van en las fases 7, 8 y 9.
+Los tres estilos de la muestra están aprobados por Raúl (23 de diciembre de 2026). Hay 3 sushis de los 14; los otros 11 van en la fase 8.

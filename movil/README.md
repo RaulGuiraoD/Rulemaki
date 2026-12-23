@@ -50,8 +50,11 @@ gh secret set FIRMA_CLAVE
 
 1. En una rama, sube `versionCode` y `versionName` en `androidApp/build.gradle.kts` y cuenta los cambios en `NOVEDADES.md`.
 2. Abre un pull request hacia `main`. GitHub pasa las pruebas y compila.
-3. Al fusionarlo se publican solos la web y el APK firmado, en Releases.
+3. Si ha cambiado `servidor/reglas.json`, publícalo en Firebase **antes** de fusionar ([cómo](../servidor/README.md#publicar-las-reglas)).
+4. Al fusionarlo se publican solos la web y el APK firmado, en Releases. Todos los móviles ven un aviso en Inicio con el botón «Actualizar»: en Android descarga el APK y abre el instalador, y en la web recarga la app.
+
+El APK tiene que llamarse `Rulemaki.apk` y llevar la firma definitiva, o los móviles no podrán instalarlo.
 
 ## Créditos
 
-Letra [Outfit](https://github.com/Outfitio/Outfit-Fonts) (SIL OFL 1.1).
+Letras, con licencia SIL OFL 1.1 ([textos completos](../docs/licencias)): [Mochiy Pop One](https://github.com/fontdasu/Mochiypop) (chibi), [Jersey 10](https://github.com/scfried/soft-type-jersey) (pixel), y [Dela Gothic One](https://github.com/syakuzen/DelaGothic) y [RocknRoll One](https://github.com/fontworks-fonts/RocknRoll) (anime). Están recortadas al alfabeto latino.
