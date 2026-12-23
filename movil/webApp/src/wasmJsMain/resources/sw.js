@@ -5,8 +5,12 @@ const ARCHIVOS = ['__ARCHIVOS__'];
 const CACHE = 'rulemaki-' + VERSION;
 
 self.addEventListener('install', (evento) => {
-    // La versión nueva se usa la próxima vez que se abra la app: así no se corta una partida.
+    // La versión nueva espera a que se cierre la app o a que se pulse "Actualizar": así no se corta una partida.
     evento.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ARCHIVOS.map((archivo) => new Request(archivo, { cache: 'reload' })))));
+});
+
+self.addEventListener('message', (evento) => {
+    if (evento.data === 'actualizar') self.skipWaiting();
 });
 
 self.addEventListener('activate', (evento) => {

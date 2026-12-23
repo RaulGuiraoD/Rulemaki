@@ -34,6 +34,7 @@ fun leerMesa(codigo: String, json: JsonElement?): Mesa? {
             val reto = Reto(datos.texto("autor") ?: return@cada null, datos.texto("reto").orEmpty(), datos.texto("texto").orEmpty())
             Giro(reto, datos.numero("momento") ?: 0)
         },
+        quitados = info.texto("quitados")?.split(',')?.toSet().orEmpty(),
     )
 }
 

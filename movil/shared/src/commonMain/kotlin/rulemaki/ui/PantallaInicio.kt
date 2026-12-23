@@ -18,7 +18,11 @@ import rulemaki.ui.dibujos.Avatar
 
 /** Quién soy, y crear una mesa o unirse a una. [codigoDelEnlace] es el del enlace con el que se ha abierto la web. */
 @Composable
-fun PantallaInicio(preferencias: Preferencias, codigoDelEnlace: String, ocupado: Boolean, crear: () -> Unit, unirse: (String) -> Unit) = Pantalla {
+fun PantallaInicio(
+    preferencias: Preferencias, codigoDelEnlace: String, ocupado: Boolean,
+    version: String, actualizacion: Actualizacion?, actualizar: () -> Unit,
+    crear: () -> Unit, unirse: (String) -> Unit,
+) = Pantalla {
     val datos by preferencias.datos.collectAsState()
     val sushi = sushiDe(datos.sushi)
     val accesorio = accesorioDe(datos.accesorio)
@@ -26,6 +30,8 @@ fun PantallaInicio(preferencias: Preferencias, codigoDelEnlace: String, ocupado:
     var nombre by rememberSaveable { mutableStateOf(datos.nombre) }
     var codigo by rememberSaveable { mutableStateOf(limpiarCodigo(codigoDelEnlace)) }
     val listo = !ocupado && datos.nombre.isNotEmpty()
+
+    if (actualizacion != null) AvisoActualizacion(actualizacion, actualizar)
 
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Avatar(sushi, accesorio, Animo.CONTENTO, Modifier.size(120.dp))
@@ -67,4 +73,23 @@ fun PantallaInicio(preferencias: Preferencias, codigoDelEnlace: String, ocupado:
         Text("Solo cambia en tu móvil.", color = estilo.textoSuave)
         ElegirEstilo(estilo, sushi, accesorio, preferencias::ponerEstilo)
     }
+    Text("Versión $version", Modifier.fillMaxWidth(), color = estilo.sobreFondoSuave, fontSize = 13.sp, textAlign = TextAlign.Center)
 }
+
+@Composable
+private fun AvisoActualizacion(actualizacion: Actualizacion, actualizar: () -> Unit) =
+    Panel("Hay una versión nueva" + actualizacion.version?.let { ": $it" }.orEmpty()) {
+        Text("No pierdes nada de lo que tienes. ${actualizacion.nota}")
+        if (actualizacion.fase == FaseActualizacion.FALLO) {
+            Text("No se ha podido actualizar. Comprueba la conexión e inténtalo otra vez.", color = estilo.titulo)
+        }
+        val enMarcha = actualizacion.fase == FaseActualizacion.EN_MARCHA
+        BotonPrincipal(
+            when {
+                !enMarcha -> "Actualizar"
+                actualizacion.porcentaje > 0 -> "Descargando ${actualizacion.porcentaje} %"
+                else -> "Un momento…"
+            },
+            activo = !enMarcha, alPulsar = actualizar,
+        )
+    }

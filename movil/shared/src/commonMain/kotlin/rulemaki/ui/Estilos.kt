@@ -2,6 +2,7 @@ package rulemaki.ui
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import rulemaki.recursos.*
 import rulemaki.ui.dibujos.Anime
 import rulemaki.ui.dibujos.Chibi
 import rulemaki.ui.dibujos.Pixel
@@ -15,6 +16,7 @@ private val chibi = Estilo(
     mesa = Color(0xFFF2C9A0), cantoMesa = Color(0xFFD49A6A), sobreMesa = Color(0xFF4A2A2A),
     ruleta = listOf(Color(0xFFFFC9C2), Color(0xFFFFF1D6), Color(0xFFCDE8C5), Color(0xFFFFDCA8)),
     radio = 24.dp, dibujo = Chibi,
+    letra = Res.font.mochiy_pop_one, escalaLetra = 0.92f,
 )
 
 private val pixel = Estilo(
@@ -26,6 +28,7 @@ private val pixel = Estilo(
     mesa = Color(0xFFC58A5E), cantoMesa = Color(0xFF1B1C3A), sobreMesa = Color(0xFF1B1C3A),
     ruleta = listOf(Color(0xFFFFB3B8), Color(0xFFF7F8FF), Color(0xFFA8E6B0), Color(0xFFFFE08A)),
     radio = 0.dp, dibujo = Pixel,
+    letra = Res.font.jersey_10, escalaLetra = 1.3f,
 )
 
 private val anime = Estilo(
@@ -37,6 +40,7 @@ private val anime = Estilo(
     mesa = Color(0xFFE08A3C), cantoMesa = Color(0xFF17141F), sobreMesa = Color(0xFF17141F),
     ruleta = listOf(Color(0xFFFF9C8F), Color(0xFFFFFFFF), Color(0xFFFFD84D), Color(0xFF9ADCF0)),
     radio = 6.dp, dibujo = Anime,
+    letra = Res.font.rocknroll_one, letraFuerte = Res.font.dela_gothic_one, escalaLetra = 0.92f,
 )
 
 /** Los que se pueden elegir, en este orden. */

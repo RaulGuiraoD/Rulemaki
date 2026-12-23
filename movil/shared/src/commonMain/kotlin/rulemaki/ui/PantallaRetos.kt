@@ -14,7 +14,7 @@ private val guardarLista = listSaver<SnapshotStateList<String>, String>({ it.toL
 
 /** Los retos de cada uno, antes de ir a la mesa. Se puede no escribir ninguno. */
 @Composable
-fun PantallaRetos(ocupado: Boolean, guardar: (List<String>) -> Unit) = Pantalla {
+fun PantallaRetos(sugerencias: Int, ocupado: Boolean, guardar: (List<String>) -> Unit) = Pantalla {
     val retos = rememberSaveable(saver = guardarLista) { mutableStateListOf("") }
     Panel("Escribe retos") {
         Text("Quien menos coma se llevará uno al azar. Nadie verá los tuyos hasta la ruleta.", color = estilo.textoSuave)
@@ -24,7 +24,14 @@ fun PantallaRetos(ocupado: Boolean, guardar: (List<String>) -> Unit) = Pantalla 
         if (retos.size < MAXIMO_RETOS) {
             BotonSecundario("Añadir otro", Modifier.fillMaxWidth(), activo = retos.last().isNotBlank()) { retos.add("") }
         }
-        Text("Es opcional. Si nadie escribe ninguno, la app pone los suyos.", color = estilo.textoSuave)
+        Text(
+            when (sugerencias) {
+                0 -> "Es opcional, pero solo saldrán los que escribáis vosotros."
+                1 -> "Es opcional. También puede salir uno de la app."
+                else -> "Es opcional. También pueden salir $sugerencias de la app."
+            },
+            color = estilo.textoSuave,
+        )
     }
     BotonPrincipal(if (retos.all { it.isBlank() }) "Ir a la mesa sin retos" else "Guardar e ir a la mesa", activo = !ocupado) { guardar(retos.toList()) }
 }

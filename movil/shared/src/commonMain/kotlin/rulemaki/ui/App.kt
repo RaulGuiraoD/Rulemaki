@@ -25,6 +25,7 @@ private const val ESPERA_AVISO_MS = 4_000L
  * La pantalla que se ve depende solo del estado de la mesa, así todos los móviles cambian a la vez.
  * [pintarBarras] ajusta lo que rodea a la app: la barra de la hora en Android y el navegador en la web.
  * [puedeVibrar] es solo de Android: el iPhone no deja a las webs. [compartir] abre el menú de compartir del móvil. [mantenerEncendida] evita que se apague la pantalla en la mesa.
+ * [version] es la instalada. [actualizacion] es la nueva, si la hay, y [actualizar] la instala.
  */
 @Composable
 fun App(
@@ -35,6 +36,9 @@ fun App(
     mantenerEncendida: (Boolean) -> Unit,
     pintarBarras: (Estilo) -> Unit,
     puedeVibrar: Boolean = false,
+    version: String,
+    actualizacion: Actualizacion?,
+    actualizar: () -> Unit,
 ) {
     val estado by partida.estado.collectAsState()
     val datos by preferencias.datos.collectAsState()
@@ -75,7 +79,7 @@ fun App(
             Box(Modifier.weight(1f)) {
                 when {
                     !enMesa -> PantallaInicio(
-                        preferencias, codigoDelEnlace, estado.ocupado,
+                        preferencias, codigoDelEnlace, estado.ocupado, version, actualizacion, actualizar,
                         crear = { hacer { crearMesa() } }, unirse = { hacer { unirse(it) } },
                     )
                     mesa == null -> Entrando()
@@ -86,10 +90,11 @@ fun App(
                         cambiarAspecto = { sushi, accesorio -> hacer { cambiarAspecto(sushi, accesorio) } },
                         anadirInvitado = { nombre, sushi -> hacer { anadirInvitado(nombre, sushi, Accesorio.NINGUNO) } },
                         verOpciones = { opcionesDe = it.id },
+                        elegirRetos = { hacer { elegirRetos(it) } },
                     )
                     mesa.estado == Estado.JUGANDO -> {
                         val mio = mesa.marcadorDe(estado.miId.orEmpty())
-                        if (!mio.listo && mio.terminado == null) PantallaRetos(estado.ocupado) { hacer { guardarRetos(it) } }
+                        if (!mio.listo && mio.terminado == null) PantallaRetos(sugerenciasEnJuego(mesa.quitados).size, estado.ocupado) { hacer { guardarRetos(it) } }
                         else PantallaMesa(
                             estado, mesa, partida::ahora, partida::contar,
                             terminar = { hacer { terminar(it) } }, volverAComer = { hacer { volverAComer(it) } },
@@ -107,19 +112,13 @@ fun App(
             }
         }
 
-        if (eligiendoEstilo) AlertDialog(
-            onDismissRequest = { eligiendoEstilo = false },
-            title = { Text("Estilo", fontWeight = FontWeight.Bold) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ElegirEstilo(elegido, sushiDe(datos.sushi), accesorioDe(datos.accesorio), preferencias::ponerEstilo)
-                    Interruptor("Animaciones", datos.animaciones, preferencias::ponerAnimaciones)
-                    if (puedeVibrar) Interruptor("Vibrar al contar", datos.vibracion, preferencias::ponerVibracion)
-                }
-            },
-            confirmButton = { TextButton({ eligiendoEstilo = false }) { Text("Hecho") } },
-            shape = esquinas,
-        )
+        if (eligiendoEstilo) Ventana("Estilo", "Hecho", { eligiendoEstilo = false }, { eligiendoEstilo = false }) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                ElegirEstilo(elegido, sushiDe(datos.sushi), accesorioDe(datos.accesorio), preferencias::ponerEstilo)
+                Interruptor("Animaciones", datos.animaciones, preferencias::ponerAnimaciones)
+                if (puedeVibrar) Interruptor("Vibrar al contar", datos.vibracion, preferencias::ponerVibracion)
+            }
+        }
         if (saliendo && enMesa) Confirmacion("¿Salir de la mesa?", alSalir(estado), "Salir", { hacer { salir() } }) { saliendo = false }
         // Si mientras tanto se cierra el recuento o cambia el mando, las opciones desaparecen.
         val conOpciones = mesa?.jugador(opcionesDe)?.takeIf { estado.soyAnfitrion && (mesa.estado == Estado.ESPERA || mesa.estado == Estado.JUGANDO) }

@@ -80,17 +80,23 @@ fun CampoTexto(
     )
 }
 
+/** Una ventana sobre la pantalla, con la letra del estilo. */
+@Composable
+fun Ventana(titulo: String, boton: String, alAceptar: () -> Unit, alCerrar: () -> Unit, cancelar: Boolean = false, contenido: @Composable () -> Unit) {
+    AlertDialog(
+        onDismissRequest = alCerrar,
+        title = { ConSuLetra { Text(titulo, fontWeight = FontWeight.Bold) } },
+        text = { ConSuLetra(contenido) },
+        confirmButton = { ConSuLetra { TextButton(alAceptar) { Text(boton) } } },
+        dismissButton = if (cancelar) ({ ConSuLetra { TextButton(alCerrar) { Text("Cancelar") } } }) else null,
+        shape = esquinas,
+    )
+}
+
 /** Pregunta antes de algo que no tiene vuelta atrás. */
 @Composable
 fun Confirmacion(titulo: String, texto: String, boton: String, alAceptar: () -> Unit, alCerrar: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = alCerrar,
-        title = { Text(titulo, fontWeight = FontWeight.Bold) },
-        text = { Text(texto) },
-        confirmButton = { TextButton({ alCerrar(); alAceptar() }) { Text(boton) } },
-        dismissButton = { TextButton(alCerrar) { Text("Cancelar") } },
-        shape = esquinas,
-    )
+    Ventana(titulo, boton, { alCerrar(); alAceptar() }, alCerrar, cancelar = true) { Text(texto) }
 }
 
 /** Un ajuste de sí o no. Se toca en toda la fila. */
@@ -102,5 +108,17 @@ fun Interruptor(texto: String, encendido: Boolean, cambiar: (Boolean) -> Unit) {
     ) {
         Text(texto, color = estilo.texto, fontWeight = FontWeight.SemiBold)
         Switch(encendido, onCheckedChange = null)
+    }
+}
+
+/** Una opción de una lista en la que se pueden marcar varias. Se toca en toda la fila. */
+@Composable
+fun Casilla(texto: String, marcada: Boolean, cambiar: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().toggleable(marcada, role = Role.Checkbox, onValueChange = cambiar).padding(vertical = 8.dp),
+        Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
+    ) {
+        Checkbox(marcada, onCheckedChange = null)
+        Text(texto, Modifier.weight(1f), color = estilo.texto)
     }
 }

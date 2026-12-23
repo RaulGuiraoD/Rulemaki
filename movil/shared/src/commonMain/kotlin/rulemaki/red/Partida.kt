@@ -32,7 +32,7 @@ data class EstadoPartida(
     val ocupado: Boolean = false,
     /** Las piezas que cuenta este móvil, aunque el servidor aún no las tenga. */
     val cuentas: Map<String, Int> = emptyMap(),
-    /** Los retos de todos. Son null hasta que se abre la ruleta. */
+    /** Lo que puede salir en la ruleta. Es null hasta que se abre, porque antes son secretos. */
     val retos: List<Reto>? = null,
     val aviso: String? = null,
 ) {
@@ -223,6 +223,7 @@ class Partida(
                 "creadaEn" to HORA_DEL_SERVIDOR,
                 "partida" to JsonPrimitive(1),
                 "estado" to JsonPrimitive("espera"),
+                "quitados" to quitados(guardado.quitados),
             ),
             "asientos" to objeto("s0" to JsonPrimitive(miId)),
             "jugadores" to objeto(miId to ficha(nombre, sushiDe(guardado.sushi), accesorioDe(guardado.accesorio), 0)),
@@ -423,8 +424,8 @@ class Partida(
                 val traidos = intentar {
                     val mesa = _estado.value.mesa
                     // Los de quien fue expulsado no cuentan.
-                    val retos = leerRetos(servidor.leer("retos/$codigo"), partida).filter { mesa?.jugador(it.autor) != null }
-                    _estado.update { it.copy(retos = retos) }
+                    val escritos = leerRetos(servidor.leer("retos/$codigo"), partida).filter { mesa?.jugador(it.autor) != null }
+                    _estado.update { it.copy(retos = retosEnJuego(escritos, mesa?.quitados.orEmpty())) }
                 }
                 if (traidos) break
                 delay(REINTENTO)
@@ -434,7 +435,7 @@ class Partida(
 
     /** Gira la ruleta de [por]. El servidor solo admite un resultado por persona. */
     suspend fun girar(por: String) = enPartida { mesa, miId ->
-        val retos = _estado.value.retos ?: return@enPartida
+        val retos = _estado.value.retos?.ifEmpty { null } ?: return@enPartida
         if (!puedeGirar(mesa, miId, por, ahora())) return@enPartida
         val reto = sortearReto(retos, mesa.ruleta.values, azar)
         servidor.guardar(
@@ -454,6 +455,12 @@ class Partida(
         if (nombreRepetido(mesa, limpio, null)) return@enPartida avisar("Ya hay alguien que se llama $limpio.")
         val asiento = asientoLibre(mesa) ?: return@enPartida avisar("La mesa está llena: caben $MAXIMO_JUGADORES.")
         servidor.cambiar(enMesa(mesa.codigo, sentar("mano-${crearCodigo(azar)}", limpio, sushi, accesorio, asiento, aMano = true)))
+    }
+
+    /** Qué sugerencias no salen. Solo se puede cambiar antes de empezar, y su móvil lo recuerda para la próxima mesa. */
+    suspend fun elegirRetos(quitados: Set<String>) = enPartida { mesa, _ ->
+        servidor.guardar("mesas/${mesa.codigo}/info/quitados", quitados(quitados))
+        preferencias.ponerQuitados(quitados)
     }
 
     suspend fun quitarJugador(id: String) = enPartida { mesa, _ ->
@@ -521,6 +528,8 @@ class Partida(
 }
 
 private fun objeto(vararg campos: Pair<String, JsonElement>) = JsonObject(campos.toMap())
+
+private fun quitados(claves: Set<String>): JsonElement = if (claves.isEmpty()) JsonNull else JsonPrimitive(claves.joinToString(","))
 
 private fun enMesa(codigo: String, cambios: Map<String, JsonElement>) = cambios.mapKeys { "mesas/$codigo/${it.key}" }
 

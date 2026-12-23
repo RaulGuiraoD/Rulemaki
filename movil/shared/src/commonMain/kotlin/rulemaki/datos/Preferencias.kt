@@ -21,6 +21,8 @@ class Preferencias(private val almacen: Almacen) {
 
     fun ponerAccesorio(accesorio: Accesorio) = cambiar { copy(accesorio = accesorio.name) }
 
+    fun ponerQuitados(claves: Set<String>) = cambiar { copy(quitados = claves) }
+
     internal fun cambiar(cambio: Guardado.() -> Guardado) {
         val nuevo = _datos.value.cambio()
         if (nuevo == _datos.value) return

@@ -36,12 +36,19 @@ class RuletaTest {
     }
 
     @Test
-    fun si_nadie_escribe_retos_salen_las_sugerencias() {
-        assertEquals(AUTOR_SUGERENCIAS, sortearReto(emptyList(), emptyList(), Random(1)).autor)
-        assertEquals(retos, retosEnJuego(retos))
+    fun salen_los_escritos_y_las_sugerencias_que_deja_el_anfitrion() {
+        val claves = sugerencias.map { it.clave }.toSet()
+        assertEquals(retos + sugerencias, retosEnJuego(retos, emptySet()))
+        assertEquals(retos, retosEnJuego(retos, claves))
+        assertEquals(sugerencias.filter { it.clave != "s1" }, retosEnJuego(emptyList(), setOf("s1", "s99")), "s1 no quita s10")
+        assertTrue(retosEnJuego(emptyList(), claves).isEmpty())
+    }
+
+    @Test
+    fun las_sugerencias_son_validas() {
         assertTrue(sugerencias.size >= 20)
-        assertTrue(sugerencias.all { it == limpiarReto(it) && it.isNotEmpty() }, "Alguna es demasiado larga")
-        assertEquals(sugerencias.size, sugerencias.map { it.lowercase() }.toSet().size)
+        assertTrue(sugerencias.all { it.texto == limpiarReto(it.texto) && it.texto.isNotEmpty() }, "Alguna es demasiado larga")
+        assertEquals(sugerencias.size, sugerencias.map { it.texto.lowercase() }.toSet().size)
     }
 
     @Test
