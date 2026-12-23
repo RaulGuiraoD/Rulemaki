@@ -1,6 +1,7 @@
 package rulemaki.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -8,6 +9,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -17,7 +19,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.delay
 import rulemaki.datos.*
 import rulemaki.red.EstadoPartida
 import rulemaki.ui.dibujos.Avatar
@@ -31,21 +32,21 @@ fun PantallaMesa(
     contar: (String, Int) -> Unit,
     terminar: (String) -> Unit,
     volverAComer: (String) -> Unit,
+    verOpciones: (Jugador) -> Unit,
 ) {
     val yo = estado.yo ?: return
-    val hora by produceState(ahora()) {
-        while (true) {
-            value = ahora()
-            delay(500)
-        }
-    }
+    val hora by rememberHora(ahora)
     val otros = mesa.jugadores.filter { it.id != yo.id }
     val invitados = if (estado.soyAnfitrion) mesa.jugadores.filter { it.aMano } else emptyList()
 
     val alrededor = @Composable {
         Column(Modifier.padding(16.dp), Arrangement.spacedBy(16.dp)) {
             faltaParaCerrar(mesa, hora)?.let { CuentaAtras(((it + 999) / 1000).toInt()) }
-            Tablero(otros, mesa, estado, hora)
+            Tablero(otros, mesa, estado, hora, verOpciones)
+            if (estado.soyAnfitrion) Text(
+                "Toca a alguien para darlo por terminado, quitarlo o pasarle el mando.",
+                color = estilo.sobreFondoSuave, fontSize = 14.sp, textAlign = TextAlign.Center,
+            )
             if (invitados.isNotEmpty()) Panel("Cuentas por ellos") {
                 invitados.forEach { key(it.id) { FilaInvitado(it, estado, contar, terminar, volverAComer) } }
             }
@@ -74,7 +75,7 @@ private fun CuentaAtras(segundos: Int) {
 }
 
 @Composable
-private fun Tablero(otros: List<Jugador>, mesa: Mesa, estado: EstadoPartida, hora: Long) {
+private fun Tablero(otros: List<Jugador>, mesa: Mesa, estado: EstadoPartida, hora: Long, verOpciones: (Jugador) -> Unit) {
     // Con pocos se ven más grandes.
     val porFila = when {
         otros.size <= 4 -> 2
@@ -88,7 +89,13 @@ private fun Tablero(otros: List<Jugador>, mesa: Mesa, estado: EstadoPartida, hor
                 val hueco = (porFila - fila.size) / 2f
                 Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
                     if (hueco > 0) Spacer(Modifier.weight(hueco))
-                    fila.forEach { key(it.id) { Sentado(it, mesa, estado, hora, Modifier.weight(1f, fill = false).widthIn(max = 150.dp).fillMaxWidth()) } }
+                    fila.forEach { jugador ->
+                        key(jugador.id) {
+                            val sitio = Modifier.weight(1f, fill = false).widthIn(max = 150.dp).fillMaxWidth()
+                            val tocable = if (estado.soyAnfitrion) sitio.clip(esquinas).clickable(onClickLabel = "Ver opciones") { verOpciones(jugador) } else sitio
+                            Sentado(jugador, mesa, estado, hora, tocable)
+                        }
+                    }
                     if (hueco > 0) Spacer(Modifier.weight(hueco))
                 }
             }

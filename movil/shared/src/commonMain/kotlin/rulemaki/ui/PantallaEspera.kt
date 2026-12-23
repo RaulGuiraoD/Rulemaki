@@ -27,7 +27,7 @@ fun PantallaEspera(
     empezar: () -> Unit,
     cambiarAspecto: (Sushi, Accesorio) -> Unit,
     anadirInvitado: (String, Sushi) -> Unit,
-    quitar: (Jugador) -> Unit,
+    verOpciones: (Jugador) -> Unit,
 ) = Pantalla {
     Panel("Código de la mesa") {
         SelectionContainer(Modifier.align(Alignment.CenterHorizontally)) {
@@ -42,7 +42,7 @@ fun PantallaEspera(
     } else Aviso("Esperando a que ${mesa.jugador(mesa.anfitrion)?.nombre ?: "el anfitrión"} empiece.")
 
     Panel("En la mesa: ${mesa.jugadores.size} de $MAXIMO_JUGADORES") {
-        mesa.jugadores.forEach { jugador -> key(jugador.id) { Fila(jugador, mesa, estado, quitar) } }
+        mesa.jugadores.forEach { jugador -> key(jugador.id) { Fila(jugador, mesa, estado, verOpciones) } }
         if (estado.soyAnfitrion && mesa.jugadores.size < MAXIMO_JUGADORES) {
             var nuevo by rememberSaveable { mutableStateOf("") }
             val puede = nuevo.isNotBlank() && !estado.ocupado
@@ -66,7 +66,7 @@ fun PantallaEspera(
 private fun Aviso(texto: String) = Text(texto, Modifier.fillMaxWidth(), color = estilo.sobreFondo, textAlign = TextAlign.Center)
 
 @Composable
-private fun Fila(jugador: Jugador, mesa: Mesa, estado: EstadoPartida, quitar: (Jugador) -> Unit) {
+private fun Fila(jugador: Jugador, mesa: Mesa, estado: EstadoPartida, verOpciones: (Jugador) -> Unit) {
     Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
         Avatar(jugador.sushi, jugador.accesorio, Animo.CONTENTO, Modifier.size(56.dp))
         Column(Modifier.weight(1f)) {
@@ -78,7 +78,7 @@ private fun Fila(jugador: Jugador, mesa: Mesa, estado: EstadoPartida, quitar: (J
             if (papel != null) Text(papel, color = estilo.textoSuave, fontSize = 14.sp)
         }
         if (estado.soyAnfitrion && jugador.id != estado.miId) {
-            TextButton({ quitar(jugador) }, enabled = !estado.ocupado) { Text("Quitar") }
+            TextButton({ verOpciones(jugador) }, enabled = !estado.ocupado) { Text("Opciones") }
         }
     }
 }
