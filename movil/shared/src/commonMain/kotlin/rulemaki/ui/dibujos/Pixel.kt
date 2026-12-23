@@ -8,6 +8,8 @@ import rulemaki.datos.Accesorio
 import rulemaki.datos.Animo
 import rulemaki.datos.Sushi
 import kotlin.math.floor
+import kotlin.math.roundToInt
+import kotlin.math.sqrt
 
 /** Cada letra es un color. El punto es transparente. */
 private val PALETA = mapOf(
@@ -40,6 +42,22 @@ object Pixel : Dibujo {
         Animo.LLENO -> LLENO
         Animo.EXPLOTANDO -> EXPLOTANDO
         Animo.DORMIDO -> DORMIDO
+    }
+
+    /** La mesa redonda, a escalones. */
+    override fun DrawScope.mesa(tabla: Color, canto: Color) {
+        val lado = floor(size.minDimension / 44).coerceAtLeast(1f)
+        fun ovalo(margen: Int, color: Color) {
+            val filas = (size.height / lado).toInt() - margen * 2
+            val columnas = (size.width / lado).toInt() - margen * 2
+            for (j in 0 until filas) {
+                val v = (j + 0.5f) / filas * 2 - 1
+                val medio = (columnas / 2 * sqrt(1 - v * v)).roundToInt()
+                drawRect(color, Offset(floor(center.x) - medio * lado, (margen + j) * lado), Size(medio * 2 * lado, lado))
+            }
+        }
+        ovalo(0, canto)
+        ovalo(1, tabla)
     }
 
     override fun DrawScope.avatar(sushi: Sushi, accesorio: Accesorio, animo: Animo, t: Float) {
