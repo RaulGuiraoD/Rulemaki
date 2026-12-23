@@ -42,6 +42,9 @@ class Estilo(
     val hueco: Color,
     val principal: Color,
     val sobrePrincipal: Color,
+    /** El tablero de la mesa y su canto. */
+    val mesa: Color,
+    val cantoMesa: Color,
     val radio: Dp = 16.dp,
     /** Cómo se dibujan los sushis (ver la carpeta dibujos). */
     val dibujo: Dibujo,

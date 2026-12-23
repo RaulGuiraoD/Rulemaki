@@ -1,2 +1,3 @@
 - Primera versión de prueba: la app se abre y recuerda tu nombre. Todavía no se puede jugar.
 - Muestra de tres sushis en estilo chibi, pixel art y anime.
+- Ya se puede crear una mesa, unirse con código o enlace, escribir retos y contar piezas entre varios. Faltan el podio y la ruleta.
