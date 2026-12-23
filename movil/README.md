@@ -24,7 +24,7 @@ Desde la terminal, dentro de `movil` (en Windows, `.\gradlew.bat` en lugar de `.
 
 ## Firma del APK
 
-Se crea una sola vez, dentro de `movil`. Guarda una copia del archivo y de la clave en un sitio seguro: sin ellos, nadie podría actualizar la app.
+Se crea una sola vez, dentro de `movil`. Guarda una copia del archivo y de la clave en un sitio seguro: sin ellos, nadie podría actualizar la app. En la clave usa solo letras y números: otros signos pueden fallar al compilar.
 
 ```
 keytool -genkeypair -keystore rulemaki.jks -alias rulemaki -keyalg RSA -keysize 4096 -validity 10000
@@ -37,10 +37,11 @@ En GitHub, en **Settings > Secrets and variables > Actions**, hacen falta dos se
 | `FIRMA_BASE64` | El archivo `rulemaki.jks` en base64 |
 | `FIRMA_CLAVE` | Su clave |
 
-En Windows, esto copia el primero al portapapeles:
+También se pueden guardar desde PowerShell, dentro de `movil`. El segundo pide la clave sin mostrarla:
 
 ```
-[Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\rulemaki.jks")) | Set-Clipboard
+gh secret set FIRMA_BASE64 --body ([Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\rulemaki.jks")))
+gh secret set FIRMA_CLAVE
 ```
 
 `*.jks` y `firma.properties` están en `.gitignore`. No los subas nunca. Mientras falten los secretos se publica la web, pero no el APK.
