@@ -11,6 +11,8 @@ class Preferencias(private val almacen: Almacen) {
 
     fun ponerNombre(texto: String) = cambiar { copy(nombre = limpiarNombre(texto)) }
 
+    fun ponerEstilo(id: String) = cambiar { copy(estilo = id) }
+
     private fun cambiar(cambio: Guardado.() -> Guardado) {
         val nuevo = _datos.value.cambio()
         if (nuevo == _datos.value) return
