@@ -41,10 +41,12 @@ Sigue la forma de trabajar de dos apps suyas: [BinGO](https://github.com/RaulGui
 | Ruta | Qué hay |
 |---|---|
 | `movil/shared/.../datos/` | La mesa (`Mesa.kt`), las reglas (`Reglas.kt`), la ruleta (`Ruleta.kt`), el contador (`Contador.kt`), los aspectos y lo que recuerda el móvil |
+| `movil/shared/.../red/` | La conexión: `Partida.kt` une las pantallas con Firebase; `Configuracion.kt` tiene la dirección y la clave pública |
 | `movil/shared/.../ui/` | Pantallas en Compose y estilos (`Estilos.kt`) |
 | `movil/shared/.../ui/dibujos/` | Los sushis: `Vectorial.kt` (parte común), `Chibi.kt`, `Anime.kt` y `Pixel.kt` |
 | `movil/androidApp/` | Arranque en Android |
 | `movil/webApp/` | Arranque web, `index.html`, `arranque.js` (lo que se pide al navegador) y `sw.js` (guarda la app en el móvil) |
+| `servidor/` | `reglas.json` (seguridad de Firebase) y `probar_reglas.py` |
 | `docs/` | Diseño y decisiones |
 
 ## Comandos
@@ -60,6 +62,8 @@ Desde `movil/`. En Windows, `.\gradlew.bat` en lugar de `./gradlew`.
 
 La compilación web tarda varios minutos y pide bastante memoria. Hace falta `movil/local.properties` con la ruta del SDK de Android (`sdk.dir=…`); no se sube.
 
+Con las reglas publicadas, desde la raíz: `python servidor/probar_reglas.py`. Usa el Firebase de verdad y borra lo que crea.
+
 Para sacar una versión, sigue `movil/README.md`. El número está solo en `movil/androidApp/build.gradle.kts`.
 
 ## Cuidado con
@@ -69,12 +73,13 @@ Para sacar una versión, sigue `movil/README.md`. El número está solo en `movi
 - **La web no permite código dentro del HTML** (CSP de `index.html`). Todo el JavaScript va en archivos aparte.
 - **`sw.js`** calcula su versión con el contenido. `instalar.html`, `guia.html` y `guia/` quedan fuera a propósito para que cambiarlas no avise de una versión nueva.
 - **El dominio se comparte** con BinGO y MarketList: las claves de `localStorage` y las cachés llevan `rulemaki` delante.
+- **Cada función de `Partida.kt` que escribe tiene su regla en `reglas.json`.** El Firebase de las pruebas no aplica las reglas: si cambias qué se envía, cambia también `probar_reglas.py`.
 - **Nada de `Path` al arrancar.** Las pruebas se ejecutan sin móvil y ahí no existe: créalos al dibujar o con `by lazy`.
 - **Si GitHub falla con "Plugin … was not found",** suele ser un corte al descargar: vuelve a lanzar la ejecución antes de tocar nada.
 - **`gh-pages`** es la web publicada. No se toca a mano ni se borra.
 
 ## Estado
 
-Fase 3 de 10: reglas del juego con sus pruebas. Todavía no se usan en ninguna pantalla y no hay conexión.
+Fase 4 de 10: conexión con Firebase y reglas de seguridad. Ninguna pantalla las usa todavía: eso es la fase 5.
 
 Los tres estilos de la muestra están aprobados por Raúl (23 de diciembre de 2026). Hay 3 sushis de los 14; los otros 11 van en las fases 7, 8 y 9. `PantallaMuestra.kt` es provisional.
