@@ -60,7 +60,7 @@ private fun Escalon(puesto: Puesto, modifier: Modifier) {
         Avatar(puesto.jugador.sushi, puesto.jugador.accesorio, Animo.CONTENTO, Modifier.fillMaxWidth(0.9f).aspectRatio(1f))
         Text(puesto.jugador.nombre, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Column(
-            Modifier.fillMaxWidth().height(alto).background(mantel.color, RoundedCornerShape(topStart = estilo.radio / 2, topEnd = estilo.radio / 2)).padding(4.dp),
+            Modifier.fillMaxWidth().height(alto).background(mantel.liso, RoundedCornerShape(topStart = estilo.radio / 2, topEnd = estilo.radio / 2)).padding(4.dp),
             Arrangement.Center, Alignment.CenterHorizontally,
         ) {
             Text("${puesto.piezas}", color = mantel.sobre, fontSize = 24.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold)

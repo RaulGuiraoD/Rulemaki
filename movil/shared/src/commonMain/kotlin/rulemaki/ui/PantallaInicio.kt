@@ -6,6 +6,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -76,6 +77,8 @@ fun PantallaInicio(
         val id = estilo.id
         ElegirMantel(mantel) { preferencias.ponerMantel(id, it) }
     }
+    val navegador = LocalUriHandler.current
+    BotonSecundario("Guía de uso", Modifier.fillMaxWidth(), sobreFondo = true) { navegador.openUri(DIRECCION_WEB + "guia.html") }
     Text("Versión $version", Modifier.fillMaxWidth(), color = estilo.sobreFondoSuave, fontSize = 13.sp, textAlign = TextAlign.Center)
 }
 
