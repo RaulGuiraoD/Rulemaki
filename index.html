@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es" data-version="1.0.0">
+<head>
+    <meta charset="UTF-8">
+    <!-- La web solo puede ejecutar su propio código y hablar con Firebase, y pedir a Google las letras que no trae, como los emojis. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fonts.gstatic.com; base-uri 'none'; form-action 'none'">
+    <meta name="referrer" content="no-referrer">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Rulemaki</title>
+    <meta name="description" content="Cuenta las piezas de sushi que os coméis entre amigos y que la ruleta elija el reto.">
+    <meta name="theme-color" content="#fff1e6">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icono-192.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Rulemaki">
+    <style>
+        html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: #fff1e6; }
+        #app { position: fixed; inset: 0; }
+        #carga {
+            position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
+            justify-content: center; gap: 16px; padding: 24px; text-align: center;
+            font: 16px system-ui, sans-serif; color: #4a2a2a;
+        }
+    </style>
+</head>
+<body>
+    <div id="carga" role="status">
+        <img src="icono-192.png" width="120" height="120" alt="">
+        <span id="carga-texto">Abriendo Rulemaki…</span>
+    </div>
+    <div id="app"></div>
+    <script src="arranque.js"></script>
+    <script src="rulemaki.js"></script>
+</body>
+</html>
