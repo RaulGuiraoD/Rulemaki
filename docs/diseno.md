@@ -189,6 +189,15 @@ Todo esto lo comprueba `servidor/probar_reglas.py` contra el Firebase de verdad,
 - **Web,** con varios navegadores en la misma mesa.
 - **Android,** en el emulador. **iPhone y móviles reales,** los prueba Raúl.
 
+## Página de instalación y guía
+
+`instalar.html` y `guia.html` van junto a la web, enlazadas entre sí, y la app abre la guía desde Inicio.
+
+- **Llevan el estilo chibi,** que es el de la app al abrirla por primera vez: mismos colores, misma letra y los mismos sushis. Comparten `paginas.css`.
+- **La de instalación** reconoce el móvil y enseña solo sus pasos. Los avisos de Android se dibujan simplificados: cambian según la marca y la versión.
+- **Las capturas** son de la app de verdad, con nombres inventados. Las mesas que salen ya no existen.
+- **No se guardan en el móvil** ni cuentan como versión nueva de la app, así que se pueden corregir sin avisar a nadie.
+
 ## Fases
 
 Cada una es una rama y un pull request.
