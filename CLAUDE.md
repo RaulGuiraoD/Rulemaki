@@ -33,7 +33,8 @@ Sigue la forma de trabajar de dos apps suyas: [BinGO](https://github.com/RaulGui
 - Las animaciones solo adornan: nunca bloquean botones ni retrasan el contador, y no se envían al servidor.
 - Todos los dibujos son propios y se hacen con código. Nada de imágenes de Internet ni personajes de series o marcas.
 - **El contador envía el total, nunca "suma una",** y hay un solo envío a la vez. Es lo que evita perder o duplicar piezas: no lo cambies sin pasar `ContadorTest`.
-- **Para añadir un sushi o un accesorio** se apunta en `datos/Aspecto.kt`; el compilador señala lo que falta en cada estilo. Los vectoriales miden 100 x 100; los de pixel art, 24 x 24 letras. La cara y el gorro se colocan con las anclas de cada sushi.
+- **Para añadir un sushi o un accesorio** se apunta en `datos/Aspecto.kt`; el compilador señala lo que falta en cada estilo. Los vectoriales miden 100 x 100; los de pixel art, 24 x 24 letras. La cara y los accesorios se colocan con las anclas de cada sushi (`Anclas`, y `CuerpoPixel` en pixel).
+- **Para añadir un mantel** se apunta en su estilo, en `Estilos.kt`. Si lleva un dibujo nuevo, va en `Motivo` y se pinta en `Avatar.kt` y en `Pixel.kt`.
 - No añadas librerías sin necesidad, y comprueba antes que funcionan en Android y en Kotlin/Wasm.
 
 ## Estructura
@@ -76,6 +77,8 @@ Para sacar una versión, sigue `movil/README.md`. El número está solo en `movi
 - **Cada función de `Partida.kt` que escribe tiene su regla en `reglas.json`.** El Firebase de las pruebas no aplica las reglas: si cambias qué se envía, cambia también `probar_reglas.py`.
 - **Letras que faltan en la web.** Las de la app solo traen el alfabeto latino. Lo que falta, como los emojis, Compose lo baja de Google (`fonts.gstatic.com`, permitido en la CSP) y tarda un momento. No uses signos raros en los textos de la app: así, sin emojis, no se pide nada a Google.
 - **Una letra nueva** se recorta al alfabeto latino. La de `letraFuerte` tiene que declarar peso 700 en el archivo o la web la engorda por su cuenta, y su licencia va en `docs/licencias/`.
+- **El carrusel** (`ElegirAspecto.kt`) guarda lo elegido por delante de lo que diga la mesa: `Partida` descarta lo que llega con otro envío en marcha y, sin eso, se perderían cambios.
+- **Los nombres de `Sushi` y `Accesorio`** viajan a Firebase: no se cambian. Las versiones viejas enseñan el primero de la lista si no conocen uno.
 - **Las ventanas** se hacen con `Ventana` (`Componentes.kt`), no con `AlertDialog`: si no, pierden el tamaño de letra del estilo.
 - **Los retos de la app** (`Ruleta.kt`) se reconocen por su puesto: los nuevos, al final, y ninguno se borra ni cambia de orden.
 - **El APK publicado se llama `Rulemaki.apk`** y la etiqueta de la versión es `v` y el número: el botón «Actualizar» los busca así.
@@ -87,6 +90,6 @@ Para sacar una versión, sigue `movil/README.md`. El número está solo en `movi
 
 ## Estado
 
-Fase 7 de 9 terminada (0.3.0): partida completa, mesa viva, actualización desde la app, una letra por estilo y retos de la app a elegir. Lo siguiente es la fase 8: los 14 sushis y los 8 accesorios en los tres estilos, en un carrusel, y los manteles.
+Fase 8 de 9 terminada (0.4.0): partida completa, mesa viva, actualización desde la app, los 14 sushis y los 8 accesorios en los tres estilos, carrusel y manteles. Lo siguiente es la fase 9 (1.0): página de instalación, guía de uso y README con los enlaces.
 
-Los tres estilos de la muestra están aprobados por Raúl (23 de diciembre de 2026). Hay 3 sushis de los 14; los otros 11 van en la fase 8.
+Los tres estilos de la muestra están aprobados por Raúl (23 de diciembre de 2026).

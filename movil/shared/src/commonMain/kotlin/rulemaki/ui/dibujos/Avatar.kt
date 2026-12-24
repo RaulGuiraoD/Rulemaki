@@ -75,8 +75,8 @@ private fun DrawScope.adorno(mantel: Mantel) {
         }
         Motivo.LUNARES -> for (j in filas) for (i in columnas) drawCircle(color, paso * 0.17f, Offset((i + (j % 2) * 0.5f) * paso, j * paso))
         // De arriba abajo: cada fila tapa media ola de la anterior.
-        Motivo.OLAS -> for (j in -1..filas.last * 2) for (i in columnas) {
-            val centro = Offset((i + (j and 1) * 0.5f) * paso * 1.2f, (j + 1) * paso * 0.35f + paso * 0.4f)
+        Motivo.OLAS -> for (j in -1..filas.last * 3) for (i in columnas) {
+            val centro = Offset((i + (j and 1) * 0.5f) * paso * 1.2f, (j + 1) * paso * 0.35f)
             for (vuelta in 3 downTo 1) {
                 val radio = paso * 0.6f * vuelta / 3
                 drawCircle(mantel.color, radio, centro)
@@ -86,7 +86,7 @@ private fun DrawScope.adorno(mantel: Mantel) {
         Motivo.TATAMI -> {
             for (j in 0..filas.last * 4) drawRect(color, Offset(0f, j * paso / 4), Size(size.width, paso * 0.045f))
             // Las juntas de las esteras.
-            for (x in listOf(3, 6)) drawRect(mantel.canto, Offset(x * paso - paso * 0.06f, 0f), Size(paso * 0.12f, size.height))
+            for (x in listOf(2, 7)) drawRect(mantel.canto, Offset(x * paso - paso * 0.06f, 0f), Size(paso * 0.12f, size.height))
         }
     }
 }

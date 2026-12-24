@@ -1,4 +1,2 @@
-- **Actualizar desde la app.** Cuando haya una versión nueva saldrá un aviso en Inicio con el botón «Actualizar». Esta es la última que hay que descargar a mano.
-- Cada estilo tiene su propia letra.
-- El anfitrión elige qué retos de la app pueden salir, o los quita todos. Los que se dejan entran en la ruleta junto a los vuestros.
-- En la web ya se ven los emojis.
+- **14 sushis y 8 accesorios,** dibujados en los tres estilos. Se eligen en un carrusel: desliza, toca el que quieras o usa las flechas.
+- **Manteles.** Cada estilo tiene tres. Se cambian en «Estilo» y solo los ves tú.

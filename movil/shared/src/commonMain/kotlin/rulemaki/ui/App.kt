@@ -118,7 +118,7 @@ fun App(
         if (eligiendoEstilo) Ventana("Estilo", "Hecho", { eligiendoEstilo = false }, { eligiendoEstilo = false }) {
             Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) {
                 ElegirEstilo(elegido, sushiDe(datos.sushi), accesorioDe(datos.accesorio), preferencias::ponerEstilo)
-                Text("Mantel", fontWeight = FontWeight.SemiBold)
+                Text("Mantel", color = estilo.texto, fontWeight = FontWeight.SemiBold)
                 ElegirMantel(conMantel) { preferencias.ponerMantel(elegido.id, it) }
                 Interruptor("Animaciones", datos.animaciones, preferencias::ponerAnimaciones)
                 if (puedeVibrar) Interruptor("Vibrar al contar", datos.vibracion, preferencias::ponerVibracion)

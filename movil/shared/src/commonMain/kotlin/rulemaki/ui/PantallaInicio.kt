@@ -72,7 +72,7 @@ fun PantallaInicio(
     Panel("Estilo") {
         Text("Solo cambia en tu móvil.", color = estilo.textoSuave)
         ElegirEstilo(estilo, sushi, accesorio, preferencias::ponerEstilo)
-        Text("Mantel", fontWeight = FontWeight.SemiBold)
+        Text("Mantel", color = estilo.texto, fontWeight = FontWeight.SemiBold)
         val id = estilo.id
         ElegirMantel(mantel) { preferencias.ponerMantel(id, it) }
     }

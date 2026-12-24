@@ -47,7 +47,7 @@ private val anime = Estilo(
     principal = Color(0xFFC01628), sobrePrincipal = Color.White,
     manteles = listOf(
         Mantel("madera", "Madera", Color(0xFFE08A3C), Color(0xFF17141F), Color(0xFF17141F)),
-        Mantel("olas", "Olas", Color(0xFF6CB8E6), Color(0xFF17141F), Color(0xFF17141F), Motivo.OLAS, Color(0xFFE4F5FF)),
+        Mantel("olas", "Olas", Color(0xFF6CB8E6), Color(0xFF17141F), Color(0xFF17141F), Motivo.OLAS, Color(0xFFA3D5F2)),
         Mantel("tatami", "Tatami", Color(0xFFC9D47E), Color(0xFF17141F), Color(0xFF17141F), Motivo.TATAMI, Color(0xFF9DB055)),
     ),
     ruleta = listOf(Color(0xFFFF9C8F), Color(0xFFFFFFFF), Color(0xFFFFD84D), Color(0xFF9ADCF0)),

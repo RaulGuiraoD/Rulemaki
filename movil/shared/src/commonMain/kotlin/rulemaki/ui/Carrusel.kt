@@ -30,8 +30,8 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlin.math.absoluteValue
 
-private val ANCHO_OPCION = 104.dp
-private val ALTO_OPCION = 100.dp
+private val ANCHO_OPCION = 84.dp
+private val ALTO_OPCION = 92.dp
 
 /** Fila que se desliza: la opción del centro es la elegida. Con ratón no se puede arrastrar, así que hay flechas y se puede tocar otra. */
 @Composable
@@ -54,12 +54,12 @@ fun <T> Carrusel(opciones: List<T>, elegida: T, nombre: (T) -> String, elegir: (
                 HorizontalPager(
                     pagina, Modifier.fillMaxWidth(), pageSize = PageSize.Fixed(ANCHO_OPCION),
                     contentPadding = PaddingValues(horizontal = ((maxWidth - ANCHO_OPCION) / 2).coerceAtLeast(0.dp)),
-                    flingBehavior = PagerDefaults.flingBehavior(pagina, PagerSnapDistance.atMost(opciones.size)),
+                    flingBehavior = PagerDefaults.flingBehavior(pagina, PagerSnapDistance.atMost(4)),
                 ) { i ->
                     val centrada = i == pagina.currentPage
                     Surface(
                         selected = centrada, onClick = { ir(i) },
-                        modifier = Modifier.padding(4.dp).fillMaxWidth().height(ALTO_OPCION)
+                        modifier = Modifier.padding(horizontal = 2.dp).fillMaxWidth().height(ALTO_OPCION)
                             .semantics { contentDescription = nombre(opciones[i]) }
                             // Los de los lados, más pequeños y apagados.
                             .graphicsLayer {
@@ -70,7 +70,7 @@ fun <T> Carrusel(opciones: List<T>, elegida: T, nombre: (T) -> String, elegir: (
                             },
                         shape = esquinas, color = if (centrada) estilo.hueco else Color.Transparent,
                         border = if (centrada) BorderStroke(3.dp, estilo.principal) else null,
-                    ) { Box(contentAlignment = Alignment.Center) { dibujo(opciones[i], Modifier.size(80.dp)) } }
+                    ) { Box(contentAlignment = Alignment.Center) { dibujo(opciones[i], Modifier.size(72.dp)) } }
                 }
             }
             Flecha("Siguiente", 1f, pagina.targetPage < opciones.lastIndex) { ir(pagina.targetPage + 1) }

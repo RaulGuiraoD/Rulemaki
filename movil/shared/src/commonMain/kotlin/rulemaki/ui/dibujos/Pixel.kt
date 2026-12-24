@@ -63,7 +63,7 @@ object Pixel : Dibujo {
 
     /** La mesa redonda, a escalones. */
     override fun DrawScope.mesa(mantel: Mantel) {
-        val lado = floor(size.minDimension / 44).coerceAtLeast(1f)
+        val lado = floor(size.minDimension / 64).coerceAtLeast(1f)
         /** Cada fila de cuadros del óvalo: su número, la primera columna y cuántas tiene. */
         fun ovalo(margen: Int, fila: (Int, Int, Int) -> Unit) {
             val filas = (size.height / lado).toInt() - margen * 2
