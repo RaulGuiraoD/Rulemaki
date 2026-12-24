@@ -1,2 +1,3 @@
-- **14 sushis y 8 accesorios,** dibujados en los tres estilos. Se eligen en un carrusel: desliza, toca el que quieras o usa las flechas.
-- **Manteles.** Cada estilo tiene tres. Se cambian en «Estilo» y solo los ves tú.
+- **Guía de uso.** Se abre desde el final de Inicio y explica con capturas todo lo que se puede hacer.
+- **Página de instalación** para enviar a tus amigos, con los pasos para Android y iPhone: https://raulguiraod.github.io/Rulemaki/instalar.html
+- El podio se ve bien con los manteles de cuadros.

@@ -34,7 +34,7 @@ tasks.named<ProcessResources>("wasmJsProcessResources") {
 }
 
 // Páginas para leer en el navegador. No se guardan en el móvil, y cambiarlas no avisa de una versión nueva de la app.
-val paginasSueltas = setOf("instalar.html", "instalar.js", "guia.html", "guia")
+val paginasSueltas = setOf("instalar.html", "instalar.js", "guia.html", "guia", "paginas.css")
 
 /**
  * Safari 27.2 (iOS 27.2) pierde números cuando una función termina llamando a otra de WebAssembly, y la app se queda en

@@ -46,7 +46,7 @@ Sigue la forma de trabajar de dos apps suyas: [BinGO](https://github.com/RaulGui
 | `movil/shared/.../ui/` | Pantallas en Compose y estilos (`Estilos.kt`). `App.kt` elige la pantalla según el estado de la mesa. `Sitios.kt` reparte a la gente y los platos alrededor de la mesa redonda. `MesaViva.kt` tiene las animaciones de la mesa y los gestos |
 | `movil/shared/.../ui/dibujos/` | Los sushis: `Vectorial.kt` (parte común), `Chibi.kt`, `Anime.kt` y `Pixel.kt` |
 | `movil/androidApp/` | Arranque en Android y `Actualizador.kt`, que descarga e instala la versión nueva |
-| `movil/webApp/` | Arranque web, `index.html`, `arranque.js` (lo que se pide al navegador) y `sw.js` (guarda la app en el móvil) |
+| `movil/webApp/` | Arranque web, `index.html`, `arranque.js` (lo que se pide al navegador) y `sw.js` (guarda la app en el móvil). También `instalar.html` y `guia.html`, con el estilo chibi en `paginas.css` y las capturas en `guia/` |
 | `servidor/` | `reglas.json` (seguridad de Firebase) y `probar_reglas.py` |
 | `docs/` | Diseño y decisiones |
 
@@ -71,8 +71,9 @@ Para sacar una versión, sigue `movil/README.md`. El número está solo en `movi
 
 - **Pantalla en blanco en iPhone (iOS 27.2).** `webApp/build.gradle.kts` reescribe las llamadas de Skiko para esquivar un fallo de Safari (WebKit 329421, Compose CMP-10986). Si al actualizar Compose la compilación falla con "Skiko ha cambiado", no quites la comprobación: adapta la expresión.
 - **Selección de texto en la web.** `arranque.js` corrige `setBaseAndExtent` porque Compose podía congelar la app al escribir sobre texto seleccionado. No lo quites.
+- **Si cambia una pantalla,** repasa su texto y su captura en `guia.html`. El README usa las mismas imágenes de `guia/`.
 - **La web no permite código dentro del HTML** (CSP de `index.html`). Todo el JavaScript va en archivos aparte.
-- **`sw.js`** calcula su versión con el contenido. `instalar.html`, `guia.html` y `guia/` quedan fuera a propósito para que cambiarlas no avise de una versión nueva.
+- **`sw.js`** calcula su versión con el contenido. `instalar.html`, `guia.html`, `paginas.css` y `guia/` quedan fuera a propósito para que cambiarlas no avise de una versión nueva.
 - **El dominio se comparte** con BinGO y MarketList: las claves de `localStorage` y las cachés llevan `rulemaki` delante.
 - **Cada función de `Partida.kt` que escribe tiene su regla en `reglas.json`.** El Firebase de las pruebas no aplica las reglas: si cambias qué se envía, cambia también `probar_reglas.py`.
 - **Letras que faltan en la web.** Las de la app solo traen el alfabeto latino. Lo que falta, como los emojis, Compose lo baja de Google (`fonts.gstatic.com`, permitido en la CSP) y tarda un momento. No uses signos raros en los textos de la app: así, sin emojis, no se pide nada a Google.
@@ -90,6 +91,6 @@ Para sacar una versión, sigue `movil/README.md`. El número está solo en `movi
 
 ## Estado
 
-Fase 8 de 9 terminada (0.4.0): partida completa, mesa viva, actualización desde la app, los 14 sushis y los 8 accesorios en los tres estilos, carrusel y manteles. Lo siguiente es la fase 9 (1.0): página de instalación, guía de uso y README con los enlaces.
+Las 9 fases terminadas (1.0.0): la app completa, la página de instalación, la guía de uso y el README con los enlaces. Lo que se podría hacer después está en «Ideas para más adelante», en el diseño.
 
 Los tres estilos de la muestra están aprobados por Raúl (23 de diciembre de 2026).

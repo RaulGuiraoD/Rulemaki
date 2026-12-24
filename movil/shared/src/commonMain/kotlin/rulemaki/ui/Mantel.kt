@@ -14,4 +14,7 @@ class Mantel(
     val sobre: Color,
     val motivo: Motivo = Motivo.LISO,
     val adorno: Color = color,
-)
+) {
+    /** Para lo que va de un solo color, como el podio. Los de cuadros tienen el fondo casi blanco y no se vería. */
+    val liso: Color get() = if (motivo == Motivo.CUADROS) adorno else color
+}

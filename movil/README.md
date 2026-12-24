@@ -6,7 +6,7 @@ Un solo código en Kotlin con Compose Multiplatform para Android (APK) y para iP
 |---|---|
 | `shared` | Reglas (`datos`) y pantallas (`ui`), comunes a todo |
 | `androidApp` | Arranque en Android |
-| `webApp` | Arranque en el navegador e icono |
+| `webApp` | Arranque en el navegador, icono, página de instalación y guía de uso |
 
 ## Probarla
 
@@ -52,6 +52,8 @@ gh secret set FIRMA_CLAVE
 2. Abre un pull request hacia `main`. GitHub pasa las pruebas y compila.
 3. Si ha cambiado `servidor/reglas.json`, publícalo en Firebase **antes** de fusionar ([cómo](../servidor/README.md#publicar-las-reglas)).
 4. Al fusionarlo se publican solos la web y el APK firmado, en Releases. Todos los móviles ven un aviso en Inicio con el botón «Actualizar»: en Android descarga el APK y abre el instalador, y en la web recarga la app.
+
+Si cambia alguna pantalla, actualiza también su texto y su captura en `webApp/src/wasmJsMain/resources/guia.html`.
 
 El APK tiene que llamarse `Rulemaki.apk` y llevar la firma definitiva, o los móviles no podrán instalarlo.
 

@@ -20,7 +20,7 @@ import rulemaki.datos.*
 import rulemaki.red.EstadoPartida
 import rulemaki.red.Partida
 
-private const val DIRECCION_WEB = "https://raulguiraod.github.io/Rulemaki/"
+const val DIRECCION_WEB = "https://raulguiraod.github.io/Rulemaki/"
 private const val ESPERA_AVISO_MS = 4_000L
 
 /**
