@@ -4,6 +4,7 @@ import rulemaki.datos.Animo
 import rulemaki.datos.Sushi
 import rulemaki.ui.dibujos.ANCHO_CUERPO
 import rulemaki.ui.dibujos.Pixel
+import rulemaki.ui.dibujos.cinta
 import rulemaki.ui.dibujos.ensanchar
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -16,6 +17,13 @@ class PixelTest {
         val cuerpo = Pixel.cuerpo(sushi)
         assertTrue(cuerpo.filas.all { it.length == ANCHO_CUERPO }, "Hay una fila de otro largo en $sushi")
         assertTrue(cuerpo.arriba + cuerpo.filas.size <= ANCHO_CUERPO, "$sushi se sale por abajo")
+    }
+
+    @Test
+    fun la_cinta_cabe_en_todos_los_cuerpos() = Sushi.entries.map(Pixel::cuerpo).forEach { cuerpo ->
+        val cinta = cinta(cuerpo, extra = 1)
+        assertEquals(4, cinta.size)
+        assertTrue(cinta.all { fila -> fila.length == ANCHO_CUERPO + 2 && fila.any { it != '.' } })
     }
 
     @Test

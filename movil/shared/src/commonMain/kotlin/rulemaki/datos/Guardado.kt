@@ -11,6 +11,8 @@ data class Guardado(
     val sushi: String = "",
     val accesorio: String = "",
     val estilo: String = "",
+    /** El mantel elegido en cada estilo. */
+    val manteles: Map<String, String> = emptyMap(),
     val animaciones: Boolean = true,
     val vibracion: Boolean = true,
     /** Las sugerencias que no quiso en su última mesa: la siguiente empieza igual. */

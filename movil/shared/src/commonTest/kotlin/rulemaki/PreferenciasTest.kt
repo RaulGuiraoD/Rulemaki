@@ -25,6 +25,13 @@ class PreferenciasTest {
     }
 
     @Test
+    fun cada_estilo_recuerda_su_mantel() {
+        val almacen = AlmacenDePrueba()
+        Preferencias(almacen).run { ponerMantel("chibi", "cuadros"); ponerMantel("anime", "olas"); ponerMantel("chibi", "lunares") }
+        assertEquals(mapOf("chibi" to "lunares", "anime" to "olas"), Preferencias(almacen).datos.value.manteles)
+    }
+
+    @Test
     fun los_nombres_se_limpian_y_se_recortan() {
         assertEquals("Ana María", limpiarNombre("  Ana \n  María "))
         assertEquals("abcdefghijklmn", limpiarNombre("abcdefghijklmnopq"))

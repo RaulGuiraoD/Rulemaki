@@ -12,10 +12,14 @@ import kotlin.math.PI
 import kotlin.math.sin
 
 /**
- * Dónde van la cara y el gorro de cada sushi. [anchoGorro] es lo que mide la cabeza en ese punto.
- * Las medidas de todos los dibujos vectoriales son sobre un cuadrado de 100 x 100.
+ * Dónde va cada cosa en cada sushi. Las medidas de todos los dibujos vectoriales son sobre un cuadrado de 100 x 100.
+ * [anchoGorro] es lo que mide la cabeza en su punto más alto. La cinta rodea la [frente], que mide [anchoFrente].
  */
-class Anclas(val cara: Offset, val cabeza: Offset, val anchoGorro: Float, val tamanoCara: Float = 1f)
+class Anclas(
+    val cara: Offset, val cabeza: Offset, val anchoGorro: Float,
+    val frente: Offset, val anchoFrente: Float,
+    val tamanoCara: Float = 1f, val cuello: Offset = Offset(50f, 90.5f),
+)
 
 /** Parte común de chibi y anime: coloca las capas y las mueve. Cada estilo dibuja las suyas alrededor del (0, 0) de su ancla. */
 abstract class DibujoVectorial : Dibujo {
@@ -25,7 +29,14 @@ abstract class DibujoVectorial : Dibujo {
     protected abstract fun DrawScope.cara(animo: Animo, t: Float)
     /** Gorro de 40 de ancho, apoyado en el (0, 0). */
     protected abstract fun DrawScope.gorro()
+    /** Corona de 40 de ancho, apoyada en el (0, 0). */
+    protected abstract fun DrawScope.corona()
+    protected abstract fun DrawScope.flor()
+    protected abstract fun DrawScope.cinta(ancho: Float)
     protected abstract fun DrawScope.gafas()
+    protected abstract fun DrawScope.gafasDeSol()
+    protected abstract fun DrawScope.bigote()
+    protected abstract fun DrawScope.pajarita()
     protected abstract fun DrawScope.delante(animo: Animo, t: Float)
 
     override fun DrawScope.avatar(sushi: Sushi, accesorio: Accesorio, animo: Animo, t: Float) {
@@ -48,13 +59,17 @@ abstract class DibujoVectorial : Dibujo {
                 scale(ancho - respira * 0.012f, alto + respira * 0.02f, Offset(50f, 92f))
             }) {
                 cuerpo(sushi, animo)
-                withTransform({ translate(puntos.cara.x, puntos.cara.y); scale(puntos.tamanoCara, puntos.tamanoCara, Offset.Zero) }) {
-                    cara(animo, t)
-                    if (accesorio == Accesorio.GAFAS) gafas()
-                }
-                if (accesorio == Accesorio.GORRO_CHEF) {
-                    val escala = puntos.anchoGorro / 40
-                    withTransform({ translate(puntos.cabeza.x, puntos.cabeza.y); scale(escala, escala, Offset.Zero) }) { gorro() }
+                en(puntos.cara, puntos.tamanoCara) { cara(animo, t) }
+                when (accesorio) {
+                    Accesorio.NINGUNO -> Unit
+                    Accesorio.GORRO_CHEF -> en(puntos.cabeza, puntos.anchoGorro / 40) { gorro() }
+                    Accesorio.CINTA -> en(puntos.frente) { cinta(puntos.anchoFrente) }
+                    Accesorio.GAFAS -> en(puntos.cara, puntos.tamanoCara) { gafas() }
+                    Accesorio.GAFAS_DE_SOL -> en(puntos.cara, puntos.tamanoCara) { gafasDeSol() }
+                    Accesorio.CORONA -> en(puntos.cabeza, puntos.anchoGorro / 40) { corona() }
+                    Accesorio.PAJARITA -> en(puntos.cuello) { pajarita() }
+                    Accesorio.FLOR -> en(puntos.cabeza + Offset(puntos.anchoGorro * 0.5f, 5f)) { flor() }
+                    Accesorio.BIGOTE -> en(puntos.cara, puntos.tamanoCara) { bigote() }
                 }
             }
             delante(animo, t)
@@ -63,6 +78,10 @@ abstract class DibujoVectorial : Dibujo {
 }
 
 // ---------- Herramientas de dibujo ----------
+
+/** Dibuja con el (0, 0) en ese [punto]. */
+private inline fun DrawScope.en(punto: Offset, escala: Float = 1f, dibujar: DrawScope.() -> Unit) =
+    withTransform({ translate(punto.x, punto.y); scale(escala, escala, Offset.Zero) }, dibujar)
 
 internal fun camino(crear: Path.() -> Unit) = Path().apply(crear)
 
