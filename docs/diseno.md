@@ -130,7 +130,7 @@ Se envía un enlace con el código detrás de `#`, que rellena la casilla al abr
 
 Todo se dibuja con código, sin imágenes de Internet ni personajes ajenos.
 
-- **Capas:** cuerpo, cara y accesorio, por separado. Cada sushi indica dónde van la cara y el accesorio, así que las combinaciones salen solas.
+- **Capas:** cuerpo, cara y accesorio, por separado. Cada sushi indica dónde van la cara, el gorro, la cinta y la pajarita, así que las combinaciones salen solas.
 - **La cara** depende del estado y del gesto, no del sushi.
 - **Chibi y anime** se dibujan con formas vectoriales. **Pixel art,** con cuadrículas de letras y una paleta, sin suavizar.
 - **Cada estilo** reúne sushis, caras, accesorios, fondo, manteles, platos, ruleta, letra y colores.
@@ -143,6 +143,10 @@ Accesorios: ninguno, gorro de chef, cinta japonesa, gafas, gafas de sol, corona,
 **Letras:** Mochiy Pop One en chibi, Jersey 10 en pixel, y Dela Gothic One con RocknRoll One en anime. Cada estilo ajusta su tamaño para que se lean igual. Van dentro de la app, recortadas al alfabeto latino.
 
 El estilo y el mantel se quedan en cada móvil. El sushi y el accesorio se comparten.
+
+**Manteles:** tres por estilo, y cada estilo recuerda el suyo. Chibi: madera, cuadros y lunares. Pixel: madera, tablero y noche. Anime: madera, olas y tatami. Son un color y un dibujo encima; una prueba comprueba que el texto se lea sobre los dos.
+
+**Carrusel:** el sushi y el accesorio del centro son los tuyos. Se envían al pararse, no al pasar por ellos, y lo elegido espera si hay otro envío en marcha. Con ratón no se puede arrastrar, por eso hay flechas y también vale tocar otro.
 
 ## La mesa
 

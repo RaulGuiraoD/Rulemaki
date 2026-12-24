@@ -165,7 +165,7 @@ fun BoxScope.Platos(piezas: Int, sitio: Sitio, ancho: Float) {
     val alto = ancho * ALTO_PLATO
     val paso = alto * PASO_PLATO
     val dibujo = estilo.dibujo
-    val (colores, borde) = estilo.ruleta to estilo.sobreMesa
+    val (colores, borde) = estilo.ruleta to estilo.texto
     Canvas(
         Modifier.align(Alignment.TopStart).offset((sitio.x - ancho / 2).dp, (sitio.y + alto / 2 - alto - paso * (vistos - 1)).dp)
             .size(ancho.dp, (alto + paso * (vistos - 1)).dp).zIndex(2_000f)

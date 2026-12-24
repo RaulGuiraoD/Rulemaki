@@ -1,10 +1,11 @@
 package rulemaki.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -12,20 +13,37 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import rulemaki.datos.Accesorio
 import rulemaki.datos.Animo
 import rulemaki.datos.Sushi
 import rulemaki.ui.dibujos.Avatar
 
-/** El sushi y el accesorio. Los accesorios se ven puestos en el sushi elegido. */
+/** Si pasado este tiempo la mesa no tiene lo elegido, es que no se pudo cambiar. */
+private const val ESPERA_CAMBIO_MS = 4_000L
+
+/** El sushi y el accesorio. Los accesorios se ven puestos en el sushi elegido. Con [activo] en falso se puede mirar, y se cambia en cuanto se pueda. */
 @Composable
 fun ElegirAspecto(sushi: Sushi, accesorio: Accesorio, activo: Boolean = true, elegir: (Sushi, Accesorio) -> Unit) {
-    Cuadricula(Sushi.entries) { opcion, modifier ->
-        Opcion(opcion.nombre, opcion == sushi, modifier, activo, { elegir(opcion, accesorio) }) { Avatar(opcion, Accesorio.NINGUNO, Animo.CONTENTO, it, animado = false) }
+    // Lo elegido va por delante de lo que diga la mesa: si no, al cambiar deprisa se perdería lo primero.
+    var elegido by remember { mutableStateOf(sushi to accesorio) }
+    val actual by rememberUpdatedState(sushi to accesorio)
+    val puede by rememberUpdatedState(activo)
+    val alElegir by rememberUpdatedState(elegir)
+    LaunchedEffect(elegido) {
+        if (elegido == actual) return@LaunchedEffect
+        snapshotFlow { puede }.first { it }
+        alElegir(elegido.first, elegido.second)
+        delay(ESPERA_CAMBIO_MS)
+        elegido = actual
+    }
+    Carrusel(Sushi.entries, elegido.first, { it.nombre }, { elegido = it to elegido.second }) { opcion, modifier ->
+        Avatar(opcion, Accesorio.NINGUNO, Animo.CONTENTO, modifier.clearAndSetSemantics {}, animado = false)
     }
     Text("Accesorio", fontWeight = FontWeight.SemiBold)
-    Cuadricula(Accesorio.entries) { opcion, modifier ->
-        Opcion(opcion.nombre, opcion == accesorio, modifier, activo, { elegir(sushi, opcion) }) { Avatar(sushi, opcion, Animo.CONTENTO, it, animado = false) }
+    Carrusel(Accesorio.entries, elegido.second, { it.nombre }, { elegido = elegido.first to it }) { opcion, modifier ->
+        Avatar(elegido.first, opcion, Animo.CONTENTO, modifier.clearAndSetSemantics {}, animado = false)
     }
 }
 
@@ -35,6 +53,17 @@ fun ElegirEstilo(elegido: Estilo, sushi: Sushi, accesorio: Accesorio, elegir: (S
     Cuadricula(estilos) { opcion, modifier ->
         Opcion(opcion.nombre, opcion == elegido, modifier, true, { elegir(opcion.id) }) {
             Avatar(sushi, accesorio, Animo.CONTENTO, it, animado = false, dibujo = opcion.dibujo)
+        }
+    }
+}
+
+/** Los manteles del estilo en uso. */
+@Composable
+fun ElegirMantel(elegido: Mantel, elegir: (String) -> Unit) {
+    val dibujo = estilo.dibujo
+    Cuadricula(estilo.manteles) { opcion, modifier ->
+        Opcion(opcion.nombre, opcion == elegido, modifier, true, { elegir(opcion.id) }) { lienzo ->
+            Canvas(lienzo) { with(dibujo) { mesa(opcion) } }
         }
     }
 }

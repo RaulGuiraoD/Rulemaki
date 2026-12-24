@@ -2,6 +2,8 @@ package rulemaki.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -45,6 +47,7 @@ fun App(
     val alcance = rememberCoroutineScope()
     val avisos = remember { SnackbarHostState() }
     val elegido = estiloDe(datos.estilo)
+    val conMantel = mantelDe(elegido, datos.manteles[elegido.id])
     val mesa = estado.mesa
     val enMesa = estado.codigo != null
     var eligiendoEstilo by remember { mutableStateOf(false) }
@@ -68,7 +71,7 @@ fun App(
     LaunchedEffect(enMesa) { mantenerEncendida(enMesa) }
     LaunchedEffect(elegido) { pintarBarras(elegido) }
 
-    TemaRulemaki(elegido, datos.animaciones) {
+    TemaRulemaki(elegido, conMantel, datos.animaciones) {
         Column(
             Modifier.fillMaxSize()
                 .background(Brush.verticalGradient(listOf(estilo.fondo, estilo.fondoAbajo)))
@@ -113,8 +116,10 @@ fun App(
         }
 
         if (eligiendoEstilo) Ventana("Estilo", "Hecho", { eligiendoEstilo = false }, { eligiendoEstilo = false }) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) {
                 ElegirEstilo(elegido, sushiDe(datos.sushi), accesorioDe(datos.accesorio), preferencias::ponerEstilo)
+                Text("Mantel", color = estilo.texto, fontWeight = FontWeight.SemiBold)
+                ElegirMantel(conMantel) { preferencias.ponerMantel(elegido.id, it) }
                 Interruptor("Animaciones", datos.animaciones, preferencias::ponerAnimaciones)
                 if (puedeVibrar) Interruptor("Vibrar al contar", datos.vibracion, preferencias::ponerVibracion)
             }

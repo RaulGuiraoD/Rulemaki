@@ -95,8 +95,8 @@ private fun Alrededor(
         }
         Box(Modifier.fillMaxWidth().height(redonda.alto.dp)) {
             val dibujo = estilo.dibujo
-            val (tabla, canto) = estilo.mesa to estilo.cantoMesa
-            Canvas(Modifier.align(Alignment.Center).size(redonda.radioX.dp * 2, redonda.radioY.dp * 2)) { with(dibujo) { mesa(tabla, canto) } }
+            val puesto = mantel
+            Canvas(Modifier.align(Alignment.Center).size(redonda.radioX.dp * 2, redonda.radioY.dp * 2)) { with(dibujo) { mesa(puesto) } }
             Centro(sentados.sumOf { estado.piezasDe(it.id) }, faltaParaCerrar(mesa, hora), Modifier.align(Alignment.Center).width(redonda.radioX.dp))
             var conGestos by remember { mutableStateOf(false) }
             PanelGestos(conGestos, redonda.cabezas[0].y - redonda.sushi / 2, { conGestos = false }, hacerGesto)
@@ -132,8 +132,8 @@ private fun Centro(total: Int, falta: Long?, modifier: Modifier) {
         else -> "Cerrando el recuento…" to ""
     }
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(texto, color = estilo.sobreMesa, fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
-        if (numero.isNotEmpty()) Text(numero, color = estilo.sobreMesa, fontSize = if (falta == null) 24.sp else 44.sp, lineHeight = if (falta == null) 28.sp else 48.sp, fontWeight = FontWeight.Bold)
+        Text(texto, color = mantel.sobre, fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+        if (numero.isNotEmpty()) Text(numero, color = mantel.sobre, fontSize = if (falta == null) 24.sp else 44.sp, lineHeight = if (falta == null) 28.sp else 48.sp, fontWeight = FontWeight.Bold)
     }
 }
 

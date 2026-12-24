@@ -41,10 +41,8 @@ class Estilo(
     val hueco: Color,
     val principal: Color,
     val sobrePrincipal: Color,
-    /** El tablero de la mesa y su canto. */
-    val mesa: Color,
-    val cantoMesa: Color,
-    val sobreMesa: Color,
+    /** Los que se pueden poner en la mesa. El primero es el de siempre. */
+    val manteles: List<Mantel>,
     /** Sectores de la ruleta. Encima va [texto], así que son claros. */
     val ruleta: List<Color>,
     val radio: Dp = 16.dp,
@@ -58,6 +56,12 @@ class Estilo(
 )
 
 private val LocalEstilo = staticCompositionLocalOf { estilos.first() }
+
+private val LocalMantel = staticCompositionLocalOf { estilos.first().manteles.first() }
+
+/** Mantel en uso. */
+val mantel: Mantel
+    @Composable @ReadOnlyComposable get() = LocalMantel.current
 
 private val LocalLetra = staticCompositionLocalOf<FontFamily> { FontFamily.Default }
 
@@ -97,7 +101,7 @@ val esquinas: Shape
     @Composable @ReadOnlyComposable get() = RoundedCornerShape(estilo.radio)
 
 @Composable
-fun TemaRulemaki(elegido: Estilo, animado: Boolean, contenido: @Composable () -> Unit) {
+fun TemaRulemaki(elegido: Estilo, mantel: Mantel, animado: Boolean, contenido: @Composable () -> Unit) {
     // Cada letra tiene un solo grueso y no hay que engordarla: Android hace caso a FontSynthesis.None y la web, al peso que
     // declara el archivo. Por eso las de letraFuerte declaran 700.
     val letra = FontFamily(
@@ -116,7 +120,7 @@ fun TemaRulemaki(elegido: Estilo, animado: Boolean, contenido: @Composable () ->
             withFrameNanos {}
         }
     }
-    CompositionLocalProvider(LocalEstilo provides elegido, LocalLetra provides letra, LocalTamanoLetra provides tamano, LocalAnimaciones provides animado, LocalReloj provides pulso) {
+    CompositionLocalProvider(LocalEstilo provides elegido, LocalMantel provides mantel, LocalLetra provides letra, LocalTamanoLetra provides tamano, LocalAnimaciones provides animado, LocalReloj provides pulso) {
         MaterialTheme(
             colorScheme = lightColorScheme(
                 primary = elegido.principal,
